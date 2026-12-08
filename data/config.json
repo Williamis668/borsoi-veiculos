@@ -6,18 +6,20 @@
  "taxaMensal": 1.89,
  "lojas": [
   {
-   "nome": "Loja Matriz",
-   "endereco": "",
-   "cidade": "",
+   "nome": "Loja Matriz Imperatriz",
+   "endereco": "BR-010, Av. Marginal Direita, 12, Jardim Tropical",
+   "cidade": "Imperatriz",
    "uf": "MA",
-   "mapa": "https://maps.app.goo.gl/XgP98bxhh8BJ4tF3A"
+   "mapa": "https://maps.app.goo.gl/XgP98bxhh8BJ4tF3A",
+   "cep": "65903-140"
   },
   {
    "nome": "Filial Açailândia",
-   "endereco": "",
+   "endereco": "R. Dorgival Pinheiro de Souza, 1418",
    "cidade": "Açailândia",
    "uf": "MA",
-   "mapa": "https://maps.app.goo.gl/oY6fhK6R6ECatC8v9"
+   "mapa": "https://maps.app.goo.gl/oY6fhK6R6ECatC8v9",
+   "cep": "65930-000"
   }
  ]
 }

@@ -28,7 +28,7 @@ const waNum = String(cfg.whatsapp || '').replace(/\D/g, '');
 const wa = txt => waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(txt)}` : '';
 const waCar = v => wa(`Olá! Tenho interesse no ${titulo(v)} ${v.versao || ''} ${anos(v)} (ref. ${v.ref || v.id}), anunciado por ${brl(v.preco)}. Ainda está disponível?`);
 const lojas = (cfg.lojas || []).filter(l => l.nome);
-const lojaTxt = l => [l.endereco, l.cidade ? [l.cidade, l.uf].filter(Boolean).join(' - ') : ''].filter(Boolean).join(', ');
+const lojaTxt = l => [l.endereco, l.cidade ? [l.cidade, l.uf].filter(Boolean).join(' - ') : '', l.cep].filter(Boolean).join(', ');
 const pin = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 const lojasSec = () => lojas.length ? `<section class="band lojas" id="lojas"><div class="wrap"><h2>Nossas lojas</h2><p class="note" style="font-size:15px;margin:6px 0 20px">Venha ver o carro de perto. Atendimento também pelo WhatsApp.</p><div class="lgrid">${lojas.map(l => `<div class="loja"><img src="${url('assets/elemento.webp')}" alt="" width="28" height="22"><div><h3>${esc(l.nome)}</h3>${lojaTxt(l) ? `<p>${esc(lojaTxt(l))}</p>` : ''}${l.horario ? `<p class="note">${esc(l.horario)}</p>` : ''}</div>${/^https:\/\//.test(l.mapa || '') ? `<a class="btn" href="${esc(l.mapa)}" target="_blank" rel="noopener">${pin} Como chegar</a>` : ''}</div>`).join('')}</div></div></section>` : '';
 const novo = v => Date.now() - (v.criadoEm || 0) < 10 * 864e5;
@@ -84,7 +84,7 @@ ${mbar}
 
 const sel = (f, lbl, opts) => `<label>${lbl}<select data-f="${f}"><option value="">Todos</option>${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`;
 const uniq = k => [...new Set(pub.map(v => v[k]).filter(Boolean))].sort().map(x => [x, x]);
-const lojaLd = l => ({ '@type': 'AutoDealer', name: `Borsoi Veículos - ${l.nome}`, url: abs(''), image: abs('assets/og.jpg'), telephone: waNum ? '+' + waNum : undefined, hasMap: l.mapa || undefined, address: { '@type': 'PostalAddress', streetAddress: l.endereco || undefined, addressLocality: l.cidade || undefined, addressRegion: l.uf || undefined, addressCountry: 'BR' } });
+const lojaLd = l => ({ '@type': 'AutoDealer', name: `Borsoi Veículos - ${l.nome}`, url: abs(''), image: abs('assets/og.jpg'), telephone: waNum ? '+' + waNum : undefined, hasMap: l.mapa || undefined, address: { '@type': 'PostalAddress', streetAddress: l.endereco || undefined, addressLocality: l.cidade || undefined, addressRegion: l.uf || undefined, postalCode: l.cep || undefined, addressCountry: 'BR' } });
 const dealerLd = { '@context': 'https://schema.org', '@type': 'AutoDealer', name: 'Borsoi Veículos', url: abs(''), logo: abs('assets/logo.png'), image: abs('assets/og.jpg'), telephone: waNum ? '+' + waNum : undefined, ...(lojas[0] ? { hasMap: lojas[0].mapa, address: lojaLd(lojas[0]).address } : {}), department: lojas.slice(1).map(lojaLd) };
 
 function listing(list, { h1, intro, path, title, desc, crumbs = '' }) {
