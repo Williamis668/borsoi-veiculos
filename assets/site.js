@@ -35,7 +35,18 @@ if (grid && $('.filters')) {
   $('#sf').onsubmit = e => { e.preventDefault(); draw(); $('#estoque').scrollIntoView({ behavior: 'smooth' }) };
   $('#limpar').onclick = () => { $$('[data-f]').forEach(s => { s.value = ''; F[s.dataset.f] = '' }); $('#sq').value = ''; draw() };
   if (q0) draw();
+  const qp = $('#qp'), fp = $('[data-f="preco"]');
+  if (qp && fp) qp.onchange = () => { fp.value = qp.value; F.preco = qp.value; draw() };
 }
+// capa sem estoque: busca vira pedido no WhatsApp
+const qb = $('#qb');
+if (qb) qb.onsubmit = e => {
+  e.preventDefault();
+  const m = $('#qm').value.trim(), p = $('#qp'), faixa = p.value ? p.options[p.selectedIndex].text.toLowerCase() : '';
+  const t = `Olá! Vim pelo site da Borsoi Veículos. Procuro ${m || 'um carro'}${faixa ? ' ' + faixa : ''}. Podem me avisar quando tiver?`;
+  track('whatsapp_click', { page: location.pathname, origem: 'capa' });
+  window.open(wa(t), '_blank', 'noopener');
+};
 
 // ---- galeria ----
 const g = $('#gal');

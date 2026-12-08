@@ -77,3 +77,12 @@ footer{background:var(--dark);color:#b5b5b5;font-size:14px;border-top:3px solid 
 .vazio-est img{width:120px;height:120px;object-fit:contain;padding:18px;margin:0 auto 16px;display:block;background:#141414;border-radius:50%;box-shadow:0 0 0 4px #E20015}
 .vazio-est h2{margin:0 0 10px}.vazio-est p{color:var(--mute);margin:0 0 22px;line-height:1.6}
 .vazio-est .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero.capa{background:var(--dark);min-height:min(78vh,620px);display:flex;align-items:center}
+.hero.capa::after{background:linear-gradient(90deg,rgba(20,20,20,.94) 0%,rgba(20,20,20,.82) 45%,rgba(20,20,20,.45) 100%)}
+.capa-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.hero.capa .wrap{width:100%}.hero.capa h1{font-size:clamp(32px,5vw,54px);line-height:1.04;max-width:16ch;margin:0 0 12px}
+.qbusca{margin-top:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;backdrop-filter:blur(6px);max-width:600px}
+.qbusca label{display:block;font-weight:700;margin-bottom:10px;color:#fff}
+.qrow{display:flex;gap:8px;flex-wrap:wrap}.qrow input{flex:2 1 160px;background:#fff;color:#151515;border:0}.qrow select{flex:1 1 170px;background:#fff;color:#151515;border:0}.qrow .btn{flex:1 1 120px}
+.capa-wa{margin-top:14px;display:inline-flex;gap:8px;align-items:center}
+@media(max-width:900px){.hero.capa{min-height:0}.hero.capa::after{background:linear-gradient(180deg,rgba(20,20,20,.72),rgba(20,20,20,.92) 60%)}.capa-wa{width:100%;justify-content:center}}
