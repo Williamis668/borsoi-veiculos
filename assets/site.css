@@ -68,6 +68,8 @@ footer{background:var(--dark);color:#b5b5b5;font-size:14px;border-top:3px solid 
  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--line);z-index:30;align-items:center}.mbar .btn{flex:1}body.has-mbar{padding-bottom:70px}body.has-mbar .waf{display:none}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 .lojas{background:var(--dark);color:#fff}.lojas .note{color:#b5b5b5}
-.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.lgrid{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .loja{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:start;background:var(--dark2);border:1px solid #2c2c2c;border-left:4px solid var(--red);border-radius:14px;padding:20px}
 .loja img{margin-top:2px}.loja p{margin:6px 0 0;color:#d0d0d0}.loja .btn{grid-column:1/-1;justify-self:start}
+.loja .fach{grid-column:1/-1;width:calc(100% + 40px);max-width:none;height:auto;aspect-ratio:4/3;object-fit:cover;margin:-20px -20px 4px;border-radius:10px 10px 0 0;display:block}
+.loja{overflow:hidden}
