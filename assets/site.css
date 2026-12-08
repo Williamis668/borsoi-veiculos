@@ -202,3 +202,5 @@ footer.site-foot .wrap{display:block}
 .b-img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:900px){.slide.lado>.wrap{grid-template-columns:1fr;gap:20px}.slide.lado .b-ph{order:0;aspect-ratio:4/3}.slide.lado.largo .b-ph{aspect-ratio:12/5}.slide.lado.largo .b-img{object-position:50% 50%!important}}
 @media(min-width:901px){.slide.lado.largo>.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.slide.lado.largo .b-ph{aspect-ratio:12/5}}
+.slide.bg-topo::after{background:linear-gradient(90deg,rgba(20,20,20,.95) 0%,rgba(20,20,20,.85) 38%,rgba(20,20,20,.15) 65%,rgba(20,20,20,.05) 100%)}
+@media(max-width:900px){.slide.bg-topo{align-items:flex-end;padding-top:360px}.slide.bg-topo .capa-bg{object-position:50% 20%!important}.slide.bg-topo::after{background:linear-gradient(180deg,rgba(20,20,20,.05) 0%,rgba(20,20,20,.2) 30%,rgba(20,20,20,.9) 55%,rgba(20,20,20,.97) 100%)}}
