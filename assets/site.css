@@ -73,3 +73,7 @@ footer{background:var(--dark);color:#b5b5b5;font-size:14px;border-top:3px solid 
 .loja img{margin-top:2px}.loja p{margin:6px 0 0;color:#d0d0d0}.loja .btn{grid-column:1/-1;justify-self:start}
 .loja .fach{grid-column:1/-1;width:calc(100% + 40px);max-width:none;height:auto;aspect-ratio:4/3;object-fit:cover;margin:-20px -20px 4px;border-radius:10px 10px 0 0;display:block}
 .loja{overflow:hidden}
+.vazio-est{max-width:640px;margin:0 auto;text-align:center;padding:48px 28px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.vazio-est img{width:120px;height:120px;object-fit:contain;padding:18px;margin:0 auto 16px;display:block;background:#141414;border-radius:50%;box-shadow:0 0 0 4px #E20015}
+.vazio-est h2{margin:0 0 10px}.vazio-est p{color:var(--mute);margin:0 0 22px;line-height:1.6}
+.vazio-est .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
