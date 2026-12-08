@@ -102,7 +102,8 @@ function unidadesSec() {
 function avaliacoesSec() {
   if (!avaliacoesOn()) return '';
   const g = cfg.google || {}, deps = cfg.avaliacoes || [];
-  const badge = g.nota ? `<a href="${esc(g.link || '#')}"${g.link ? ' target="_blank" rel="noopener"' : ''} class="g-badge" aria-label="Nota ${esc(g.nota)} de 5 no Google${g.total ? ', ' + esc(g.total) + ' avaliações' : ''}"><b>${esc(String(g.nota).replace('.', ','))}</b><span><span class="g-stars">★★★★★</span><span>${g.total ? esc(g.total) + ' avaliações no Google' : 'Nota no Google'}</span></span>${g.link ? '<span class="g-go">Ver todas →</span>' : ''}</a>` : '';
+  const tg = g.link ? 'a' : 'span';
+  const badge = g.nota ? `<${tg}${g.link ? ` href="${esc(g.link)}" target="_blank" rel="noopener"` : ''} class="g-badge" aria-label="Nota ${esc(g.nota)} de 5 no Google${g.total ? ', ' + esc(g.total) + ' avaliações' : ''}"><b>${esc(String(g.nota).replace('.', ','))}</b><span><span class="g-stars">★★★★★</span><span>${g.total ? esc(g.total) + ' avaliações no Google' : 'Nota no Google'}</span></span>${g.link ? '<span class="g-go">Ver todas →</span>' : ''}</${tg}>` : '';
   return `<section class="sec" id="avaliacoes"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Avaliações reais no Google</div><h2>Quem já comprou e recomenda</h2></div>${badge}</div>
 ${deps.length ? `<div class="dep-grid">${deps.map(d => { const e = Math.max(1, Math.min(5, +d.estrelas || 5)); return `<figure class="dep"><div class="stars" aria-label="${e} de 5 estrelas">${'★'.repeat(e)}<span>${'★'.repeat(5 - e)}</span></div>${d.texto ? `<p>${esc(d.texto)}</p>` : `<p class="muted">Avaliou com ${e} estrelas.</p>`}<figcaption><span class="av">${esc((String(d.nome || '?').trim()[0] || '?').toUpperCase())}</span><span><b>${esc(d.nome)}</b><br><span>Avaliação no Google${d.quando ? ' · ' + esc(d.quando) : ''}</span></span></figcaption></figure>`; }).join('')}</div>` : ''}</div></section>`;
 }
