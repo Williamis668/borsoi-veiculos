@@ -185,36 +185,5 @@ async function salvar() {
     toast('Veículo publicado. O site atualiza em cerca de 1 minuto.'); location.hash = '';
   } catch (e) { toast('Erro ao salvar: ' + e.message); btn.disabled = false; btn.textContent = 'Salvar e publicar' }
 }
-// API usada pelo Assistente IA (assistant.js)
-const vslug = v => slug(`${v.marca} ${v.modelo} ${v.versao} ${v.anoMod} ${v.id}`);
-window.BVA = {
-  ready: () => !!token && cars.length >= 0,
-  cars: () => cars, cfg: () => cfg,
-  url: v => location.origin + C.base + 'carros/' + vslug(v) + '/',
-  async save({ id, dados, files = [] }) {
-    const atual = id ? cars.find(c => c.id === id) : null;
-    if (id && !atual) throw new Error('Veículo ' + id + ' não encontrado');
-    const nid = atual ? id : 'v' + Date.now().toString(36);
-    const extra = [], fotos = [];
-    for (const [i, f] of files.entries()) {
-      const base = `fotos/${nid}/${Date.now().toString(36)}${i}`;
-      extra.push({ path: base + '.webp', b64: await blob64(await resize(f, 1600, .82)) }, { path: base + '-t.webp', b64: await blob64(await resize(f, 640, .78)) });
-      fotos.push(base);
-    }
-    const v = { ...(atual || novo()), ...dados, id: nid };
-    v.fotos = [...((atual && atual.fotos) || []), ...fotos];
-    if (atual && dados.preco != null && dados.preco < atual.preco && dados.precoAnterior == null) v.precoAnterior = atual.preco;
-    v.ref = v.ref || 'BV-' + nid.slice(-4).toUpperCase(); v.criadoEm = v.criadoEm || Date.now(); v.atualizadoEm = Date.now();
-    await mutate(`${atual ? 'Atualiza' : 'Novo'} (assistente): ${titulo(v)} ${anos(v)}`, l => l.some(c => c.id === nid) ? l.map(c => c.id === nid ? v : c) : [...l, v], extra);
-    if (!location.hash.startsWith('#editar')) painel();
-    return { id: nid, ref: v.ref, url: window.BVA.url(v), fotos: v.fotos.length };
-  },
-  async remove(id) {
-    const v = cars.find(c => c.id === id); if (!v) throw new Error('Veículo ' + id + ' não encontrado');
-    await mutate(`Remove (assistente) ${titulo(v)} ${v.ref || id}`, l => l.filter(c => c.id !== id), (v.fotos || []).flatMap(f => [{ path: f + '.webp', del: true }, { path: f + '-t.webp', del: true }]));
-    if (!location.hash.startsWith('#editar')) painel();
-    return { removido: id };
-  },
-};
 start();
 }
