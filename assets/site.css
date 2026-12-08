@@ -188,3 +188,4 @@ footer.site-foot .wrap{display:block}
 .hero.carr>.hero-nav,.hero.carr>.dots{grid-area:1/1}
 [id]{scroll-margin-top:96px}
 @media(min-width:700px){.f-bottom{padding-right:72px}}
+.ig-link{color:#e0f1ff;font-weight:600;text-decoration:none}.ig-link:hover{text-decoration:underline}

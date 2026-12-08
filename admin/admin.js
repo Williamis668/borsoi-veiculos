@@ -130,8 +130,8 @@ function painel() {
       $('#cf').onsubmit = async e => { e.preventDefault(); const n = { ...cfg, whatsapp: $('#cw').value.replace(/\D/g, ''), telefoneExibicao: $('#cx').value.trim(), instagram: $('#ci').value.trim(), taxaMensal: +$('#ct').value || 1.89, lojas: L.filter(l => l.nome).map(l => ({ ...l, whatsapp: String(l.whatsapp || '').replace(/\D/g, '') || undefined })),
         banners: [0, 1].map(k => { const b = {}; t.querySelectorAll(`[data-b="${k}"] [data-bk]`).forEach(i => { if (i.value.trim()) b[i.dataset.bk] = i.value.trim() }); return b }).filter(b => b.titulo),
         google: { nota: $('#gn').value.trim(), total: $('#gt').value.trim(), link: $('#gl').value.trim() },
-        avaliacoes: $('#ga').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0] && a[1]).map(([nome, texto, quando]) => ({ nome, texto, quando: quando || '', estrelas: 5 })),
-        instagramPerfil: { posts: $('#ip').value.trim(), seguidores: $('#is').value.trim(), seguindo: $('#ig2').value.trim() },
+        avaliacoes: $('#ga').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(([nome, texto, quando]) => ({ nome, texto: texto || '', quando: quando || '', estrelas: 5 })),
+        instagramPerfil: { ...(cfg.instagramPerfil || {}), posts: $('#ip').value.trim(), seguidores: $('#is').value.trim(), seguindo: $('#ig2').value.trim() },
         razaoSocial: $('#rs').value.trim(), cnpj: $('#cn').value.trim(), facebook: $('#fb').value.trim(), youtube: $('#yt').value.trim(), tiktok: $('#tt').value.trim() };
       if (!n.banners.length) delete n.banners; try { await commit('Configurações da loja', [{ path: 'data/config.json', b64: enc(JSON.stringify(n, null, 1) + '\n') }]); cfg = n; toast('Configurações salvas') } catch (er) { toast('Erro: ' + er.message) } };
     };

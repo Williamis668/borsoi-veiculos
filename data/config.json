@@ -2,7 +2,7 @@
  "nome": "Borsoi Veículos",
  "whatsapp": "5599992262481",
  "telefoneExibicao": "(99) 9226-2481",
- "instagram": "@borsoiveiculos",
+ "instagram": "@borsoi.veiculos",
  "taxaMensal": 1.89,
  "lojas": [
   {
@@ -22,5 +22,94 @@
    "mapa": "https://maps.app.goo.gl/oY6fhK6R6ECatC8v9",
    "cep": "65930-000"
   }
- ]
+ ],
+ "instagramPerfil": {
+  "posts": "590",
+  "seguidores": "12,6 mil",
+  "seguindo": "279",
+  "avatar": "assets/ig/avatar.webp",
+  "bio": [
+   "🏆 Veículos seminovos!",
+   "📍 Imperatriz e Açailândia - MA",
+   "🤝 Vendemos | Trocamos | Compramos"
+  ],
+  "linkBio": "https://tinyurl.com/borsoiveiculos"
+ },
+ "instagramPosts": [
+  {
+   "img": "assets/ig/post01.webp"
+  },
+  {
+   "img": "assets/ig/post02.webp"
+  },
+  {
+   "img": "assets/ig/post03.webp"
+  },
+  {
+   "img": "assets/ig/post04.webp"
+  },
+  {
+   "img": "assets/ig/post05.webp"
+  },
+  {
+   "img": "assets/ig/post06.webp"
+  },
+  {
+   "img": "assets/ig/post07.webp"
+  },
+  {
+   "img": "assets/ig/post08.webp"
+  },
+  {
+   "img": "assets/ig/post09.webp"
+  },
+  {
+   "img": "assets/ig/post10.webp"
+  },
+  {
+   "img": "assets/ig/post11.webp"
+  },
+  {
+   "img": "assets/ig/post12.webp"
+  }
+ ],
+ "avaliacoes": [
+  {
+   "nome": "Williamis Souza Carvalho",
+   "texto": "Carros de confiança e procedência. Pastor Gian já está mais de 30 anos na região com o grupo Borsoi. 👏👏",
+   "quando": "10 meses atrás",
+   "estrelas": 5
+  },
+  {
+   "nome": "Alessandra Nascimento",
+   "texto": "Excelente empresa. Atendimento muito bom",
+   "quando": "10 meses atrás",
+   "estrelas": 5
+  },
+  {
+   "nome": "Patricia Aguiar Emidio",
+   "texto": "Ótimo",
+   "quando": "10 meses atrás",
+   "estrelas": 5
+  },
+  {
+   "nome": "lucas almeida",
+   "texto": "",
+   "quando": "10 meses atrás",
+   "estrelas": 5
+  },
+  {
+   "nome": "marcelo dos passos",
+   "texto": "",
+   "quando": "10 meses atrás",
+   "estrelas": 5
+  }
+ ],
+ "google": {
+  "nota": "",
+  "total": "",
+  "link": ""
+ },
+ "razaoSocial": "Adonai Comércio e Representações Ltda",
+ "cnpj": "35.157.056/0001-39"
 }
