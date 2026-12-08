@@ -9,7 +9,9 @@ const REPO = process.env.GITHUB_REPOSITORY || 'Williamis668/borsoi-veiculos';
 const OUT = 'dist';
 const cars = JSON.parse(readFileSync('data/veiculos.json', 'utf8')).map(v => { for (const k in v) if (typeof v[k] === 'string') v[k] = v[k].trim(); if (!Number.isInteger(v.km) && v.km < 1000) v.km = Math.round(v.km * 1000); return v; });
 const cfg = JSON.parse(readFileSync('data/config.json', 'utf8'));
-const TAXA = (Number(cfg.taxaMensal) || 1.89) / 100;
+const TAXA = (Number(cfg.taxaMensal) || 1.96) / 100;
+const TAXA_MAX = Math.max(TAXA, (Number(cfg.taxaMax) || 2.9) / 100);
+const pct = t => (t * 100).toFixed(2).replace('.', ',') + '%';
 const VER = Date.now().toString(36);
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -163,7 +165,7 @@ ${headerHtml()}
 ${footerHtml()}
 ${waNum ? `<a class="waf" href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${waIcon}</a>` : ''}
 ${mbar}
-<script>window.BV={taxa:${TAXA},wa:${JSON.stringify(waNum)}}</script><script src="${url('assets/site.js')}?v=${VER}" defer></script>
+<script>window.BV={taxa:${TAXA},taxaMax:${TAXA_MAX},wa:${JSON.stringify(waNum)}}</script><script src="${url('assets/site.js')}?v=${VER}" defer></script>
 </body></html>`;
 }
 
@@ -211,7 +213,7 @@ ${sel('cambio', 'Câmbio', uniq('cambio'))}${sel('comb', 'Combustível', uniq('c
 <button class="btn ghost" id="limpar" type="button">Limpar filtros</button></div></details></aside>
 <div><div class="bar"><h2 id="cnt">${list.length} ${list.length === 1 ? 'carro disponível' : 'carros disponíveis'}</h2><select id="ord" aria-label="Ordenar"><option value="t">Recém-chegados</option><option value="preco">Menor preço</option><option value="-preco">Maior preço</option><option value="km">Menor km</option><option value="-ano">Mais novo</option></select></div>
 <div class="grid" id="grid">${sorted.map((v, i) => card(v, i < 3)).join('') || '<div class="empty">Estoque sendo atualizado. Fale com a gente no WhatsApp.</div>'}</div><div class="empty hide" id="vazio">Nenhum carro com esses filtros. Tente ampliar a busca ou <a href="${wa('Olá! Estou procurando um carro e não achei no site.')}" target="_blank" rel="noopener">peça pelo WhatsApp</a>.</div>
-<p class="note">*Parcela estimada com 30% de entrada e taxa de ${(TAXA * 100).toFixed(2).replace('.', ',')}% a.m., sujeita a análise de crédito.</p></div></div></section>` : vazioSec()}${lojasSec()}${capa ? avaliacoesSec() + instagramSec() : ''}`;
+<p class="note">*Estimativa com 30% de entrada e taxa de ${pct(TAXA)} a.m. Não é proposta de crédito: a parcela real depende da análise do banco.</p></div></div></section>` : vazioSec()}${lojasSec()}${capa ? avaliacoesSec() + instagramSec() : ''}`;
   return page({ title, desc, path, body, head: capa ? capaHead : '', ld: [dealerLd, { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: sorted.map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: abs('carros/' + vslug(v) + '/'), name: `${titulo(v)} ${anos(v)}` })) }] });
 }
 
@@ -236,9 +238,9 @@ ${vend ? '<p>Este carro já foi vendido. Veja opções parecidas abaixo.</p>' : 
 ${vend ? '' : `<div class="box sim" id="simular" data-preco="${v.preco}" data-carro="${esc(`${titulo(v)} ${v.versao || ''} ${anos(v)} (ref. ${v.ref || v.id})`)}"><h3>Simule sua parcela</h3>
 <label class="note">Entrada: <b id="ev"></b><input type="range" id="ent" min="0" max="${v.preco}" step="1000" value="${Math.round(v.preco * .3 / 1000) * 1000}"></label>
 <label class="note">Prazo<select id="prz">${[24, 36, 48, 60].map(x => `<option ${x === 48 ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-<div><span class="note">Parcela estimada</span><div class="res" id="pv"></div></div>
+<div><span class="note">Parcela estimada (simulação)</span><div class="res" id="pv"></div></div>
 <form id="lf" class="sim"><div class="row2"><input id="ln" required placeholder="Seu nome" autocomplete="name" aria-label="Nome"><input id="lc" placeholder="Sua cidade" autocomplete="address-level2" aria-label="Cidade"></div><button class="btn dark">Enviar simulação no WhatsApp</button><p class="aviso-priv">Seus dados vão só na mensagem do WhatsApp; o site não guarda nada. <a href="${url('privacidade/')}">Política de privacidade</a></p></form>
-<p class="note" style="margin:0">Valores estimados com taxa de ${(TAXA * 100).toFixed(2).replace('.', ',')}% a.m., sujeitos a aprovação de crédito.</p></div>`}</div></div>
+<p class="note sim-aviso" style="margin:0"><b>Isto é só uma simulação, não uma proposta.</b> Usamos taxas de ${pct(TAXA)} a ${pct(TAXA_MAX)} ao mês, perto da média de mercado do Banco Central. A parcela real depende da análise de crédito do banco e do seu perfil, pode incluir IOF, tarifa de cadastro e seguro, e pode ficar bem diferente.</p></div>`}</div></div>
 ${sim.length ? `<h2 style="margin:36px 0 16px">Carros parecidos</h2><div class="grid">${sim.map(c => card(c)).join('')}</div>` : ''}</div></section>${lojasSec()}`;
   const mbar = !vend && link ? `<div class="mbar"><div style="flex:1"><div class="price" style="font-size:20px">${brl(v.preco)}</div><div class="note">${esc(titulo(v))} ${esc(anos(v))}</div></div><a class="btn wa" href="${link}" target="_blank" rel="noopener" data-ev="whatsapp">WhatsApp</a></div>` : '';
   return page({ title, desc, path: p, body, ld: [ld, crumbLd], og: (v.fotos || [])[0] ? v.fotos[0] + '.webp' : 'assets/og.jpg', bodyClass: mbar ? 'has-mbar' : '', mbar });

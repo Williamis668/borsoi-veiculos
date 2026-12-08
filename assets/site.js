@@ -65,12 +65,12 @@ if (g) {
 const sim = $('#simular');
 if (sim && $('#ent')) {
   const preco = +sim.dataset.preco;
-  const upd = () => { const e = +$('#ent').value, p = +$('#prz').value; $('#ev').textContent = brl(e); $('#pv').textContent = `${p}x de ${brl(pmt(preco - e, p))}` };
+  const upd = () => { const e = +$('#ent').value, p = +$('#prz').value; $('#ev').textContent = brl(e); const lo = pmt(preco - e, p), hi = pmt(preco - e, p, BV.taxaMax || BV.taxa); $('#pv').textContent = hi - lo < 1 ? `${p}x de ${brl(lo)}` : `${p}x de ${brl(lo)} a ${brl(hi)}` };
   $('#ent').oninput = upd; $('#prz').onchange = upd; upd();
   $('#lf').onsubmit = e => {
     e.preventDefault();
     const ent = +$('#ent').value, p = +$('#prz').value;
-    const t = `Olá! Sou ${$('#ln').value.trim()}${$('#lc').value.trim() ? ' de ' + $('#lc').value.trim() : ''}. Simulei no site o ${sim.dataset.carro}: entrada de ${brl(ent)} em ${p}x de ${brl(pmt(preco - ent, p))}. Pode me passar uma proposta?`;
+    const t = `Olá! Sou ${$('#ln').value.trim()}${$('#lc').value.trim() ? ' de ' + $('#lc').value.trim() : ''}. Simulei no site o ${sim.dataset.carro}: entrada de ${brl(ent)} em ${p}x (parcela estimada entre ${brl(pmt(preco - ent, p))} e ${brl(pmt(preco - ent, p, BV.taxaMax || BV.taxa))}). Pode me passar uma proposta real?`;
     track('simulacao_enviada', { valor: preco });
     const u = wa(t); if (u) location.href = u;
   };

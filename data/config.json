@@ -3,7 +3,7 @@
   "whatsapp": "5599992262481",
   "telefoneExibicao": "(99) 9226-2481",
   "instagram": "@borsoi.veiculos",
-  "taxaMensal": 1.89,
+  "taxaMensal": 1.96,
   "lojas": [
     {
       "nome": "Loja Matriz Imperatriz",
@@ -105,5 +105,6 @@
     "link": "https://maps.app.goo.gl/XgP98bxhh8BJ4tF3A"
   },
   "razaoSocial": "Adonai Comércio e Representações Ltda",
-  "cnpj": "35.157.056/0001-39"
+  "cnpj": "35.157.056/0001-39",
+  "taxaMax": 2.9
 }

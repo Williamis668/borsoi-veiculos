@@ -192,3 +192,4 @@ footer.site-foot .wrap{display:block}
 .aviso-priv{font-size:.8rem;opacity:.75;margin:8px 0 0;line-height:1.4}.aviso-priv a{color:inherit;text-decoration:underline}
 .texto-legal h2{font-size:1.15rem;margin:28px 0 8px}.texto-legal ul{padding-left:20px}.texto-legal li{margin:6px 0}
 .nota-capa{font-size:.72rem!important;opacity:.6;margin:14px 0 0!important;max-width:46ch}
+.sim-aviso{font-size:.8rem;line-height:1.45;background:rgba(226,0,21,.08);border-left:3px solid #E20015;padding:10px 12px!important;border-radius:6px}
