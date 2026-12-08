@@ -31,7 +31,95 @@ const lojas = (cfg.lojas || []).filter(l => l.nome);
 const lojaTxt = l => [l.endereco, l.cidade ? [l.cidade, l.uf].filter(Boolean).join(' - ') : '', l.cep].filter(Boolean).join(', ');
 const pin = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 const vazioSec = () => { const ig = String(cfg.instagram || '').replace('@', ''); return `<section class="band" id="estoque"><div class="wrap"><div class="vazio-est"><img src="${url('assets/velocimetro.webp')}" alt="" width="110" height="110" loading="lazy"><h2>Novos seminovos chegando</h2><p>Nosso estoque está sendo renovado e os próximos carros entram aqui em breve, com fotos, ficha completa e simulação de parcela. Conte o que você procura e a gente avisa assim que chegar.</p><div class="acts">${waNum ? `<a class="btn" href="${wa('Olá! Vi o site da Borsoi Veículos. Estou procurando um carro, pode me avisar quando chegar?')}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ''}${ig ? `<a class="btn ghost" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">Ver novidades no Instagram</a>` : ''}</div></div></div></section>`; };
-const lojasSec = () => lojas.length ? `<section class="band lojas" id="lojas"><div class="wrap"><h2>Nossas lojas</h2><p class="note" style="font-size:15px;margin:6px 0 20px">Venha ver o carro de perto. Atendimento também pelo WhatsApp.</p><div class="lgrid">${lojas.map(l => `<div class="loja">${l.foto ? `<img class="fach" src="${url(l.foto)}-640.webp" srcset="${url(l.foto)}-640.webp 640w, ${url(l.foto)}-1200.webp 1200w" sizes="(max-width:760px) 100vw, 600px" alt="Fachada da Borsoi Veículos ${esc(l.nome)}" width="1200" height="900" loading="lazy" decoding="async">` : ''}<img src="${url('assets/elemento.webp')}" alt="" width="28" height="22"><div><h3>${esc(l.nome)}</h3>${lojaTxt(l) ? `<p>${esc(lojaTxt(l))}</p>` : ''}${l.horario ? `<p class="note">${esc(l.horario)}</p>` : ''}</div>${/^https:\/\//.test(l.mapa || '') ? `<a class="btn" href="${esc(l.mapa)}" target="_blank" rel="noopener">${pin} Como chegar</a>` : ''}</div>`).join('')}</div></div></section>` : '';
+
+const igUser = String(cfg.instagram || '').replace('@', '').trim();
+const igUrl = igUser ? `https://www.instagram.com/${igUser}/` : '';
+const ico = {
+  search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  menu: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-7.5 7-13a7 7 0 1 0-14 0c0 5.5 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  wa: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/></svg>',
+  ig: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  wa18: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/></svg>',
+  fb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3a5 5 0 0 0-5 5v2H7v4h2v8h4v-8h3l1-4h-4V9a1 1 0 0 1 1-1z"/></svg>',
+  yt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 8s-.2-1.6-.8-2.3c-.8-.8-1.7-.8-2.1-.9C16.2 4.6 12 4.6 12 4.6s-4.2 0-7.1.2c-.4.1-1.3.1-2.1.9C2.2 6.4 2 8 2 8s-.2 1.9-.2 3.8v1.7c0 1.9.2 3.8.2 3.8s.2 1.6.8 2.3c.8.8 1.9.8 2.4.9 1.7.2 6.8.2 6.8.2s4.2 0 7.1-.2c.4-.1 1.3-.1 2.1-.9.6-.7.8-2.3.8-2.3s.2-1.9.2-3.8v-1.7C22.2 9.9 22 8 22 8zM10 15.5v-7l6 3.5z"/></svg>',
+  tt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3c.4 2.4 1.9 4 4.5 4.2v3.3a8 8 0 0 1-4.5-1.4V15a6 6 0 1 1-6-6h.6v3.4a2.7 2.7 0 1 0 2.1 2.6V3z"/></svg>'
+};
+const redes = () => [['Instagram', igUrl, ico.ig], ['WhatsApp', waNum ? wa('Olá! Vim pelo site da Borsoi Veículos.') : '', ico.wa18], ['Facebook', cfg.facebook, ico.fb], ['YouTube', cfg.youtube, ico.yt], ['TikTok', cfg.tiktok, ico.tt]].filter(r => /^https:\/\//.test(r[1] || ''));
+const lnk = l => String(l || '').startsWith('wa:') ? wa(String(l).slice(3)) : (/^https?:\/\//.test(l || '') ? l : url(String(l || '').replace(/^\//, '')));
+const ext = l => /^(wa:|https?:)/.test(String(l || '')) ? ' target="_blank" rel="noopener"' : '';
+const faixas = [[60000, 'Até R$ 60 mil'], [80000, 'Até R$ 80 mil'], [100000, 'Até R$ 100 mil'], [150000, 'Até R$ 150 mil'], [200000, 'Até R$ 200 mil']];
+function megaMenu() {
+  const marcas = [...new Set(pub.map(v => v.marca))].sort();
+  const carr = [...new Set(pub.map(v => v.carroceria).filter(Boolean))].sort();
+  const col = (h, items, all) => `<div><h4>${h}</h4>${items.length ? items.join('') : '<span class="note">Em breve</span>'}${all || ''}</div>`;
+  return `<div class="mega">${col('Marcas', marcas.map(m => `<a href="${url('carros/' + slug(m) + '/')}">${esc(m)}</a>`))}${col('Carroceria', carr.map(c => `<a href="${url('')}?carr=${encodeURIComponent(c)}#estoque">${esc(c)}</a>`))}${col('Faixa de preço', faixas.map(([v, t]) => `<a href="${url('')}?preco=${v}#estoque">${t}</a>`))}${col('Atalhos', [`<a href="${url('')}?ord=preco#estoque">Menor preço</a>`, `<a href="${url('')}?ord=-ano#estoque">Mais novos</a>`, `<a href="${url('')}?ord=km#estoque">Menor km</a>`], `<a class="all" href="${url('')}#estoque">Ver todo o estoque →</a>`)}</div>`;
+}
+const MENU = () => [
+  ['Início', url('')],
+  ['Estoque', url('') + '#estoque', 'mega'],
+  ['Financiamento', url('financiamento/')],
+  ['Venda seu carro', 'wa:Olá! Quero avaliar meu carro para vender ou dar de entrada.'],
+  ['Lojas', url('') + '#lojas'],
+  ...(avaliacoesOn() ? [['Avaliações', url('') + '#avaliacoes']] : []),
+  ['Contato', 'wa:Olá! Vim pelo site da Borsoi Veículos.']
+];
+const menuHref = h => h.startsWith('wa:') ? wa(h.slice(3)) : h;
+const avaliacoesOn = () => !!((cfg.google && cfg.google.nota) || (cfg.avaliacoes || []).length);
+function headerHtml() {
+  const tel = cfg.telefoneExibicao || (waNum ? '+' + waNum : '');
+  return `<div class="topbar"><div class="wrap"><span>Seminovos com procedência em Imperatriz e Açailândia (MA)</span>${waNum ? `<a class="tb-wa" href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">${ico.wa} WhatsApp ${esc(tel)}</a>` : ''}</div></div>
+<header class="top"><div class="wrap"><a class="logo" href="${url('')}" aria-label="Borsoi Veículos, página inicial"><img src="${url('assets/logo.webp')}" alt="Borsoi Veículos" width="520" height="196"></a>
+<nav class="main" aria-label="Menu principal">${MENU().map(([t, h, x]) => `<div class="it"><a class="nl" href="${menuHref(h)}"${h.startsWith('wa:') ? ' target="_blank" rel="noopener"' : ''}>${t}${x ? ' <span aria-hidden="true">▾</span>' : ''}</a>${x ? megaMenu() : ''}</div>`).join('')}</nav>
+<div class="hdr-r"><span class="loc">${ico.pin} Imperatriz – MA</span><button class="icon-btn" id="btnSearch" type="button" aria-label="Buscar carros" aria-expanded="false">${ico.search}</button>${waNum ? `<a class="btn sm wa hdr-wa" href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="icon-btn burger" id="btnMenu" type="button" aria-label="Abrir menu">${ico.menu}</button></div></div>
+<div class="searchbar" id="searchbar" hidden><form class="wrap" action="${url('')}" method="get" role="search"><input name="q" type="search" placeholder="Digite marca ou modelo: Onix, Argo, Compass..." aria-label="Buscar carro"><button class="btn sm" type="submit">Buscar</button></form></div></header>
+<div class="drawer" id="drawer" hidden><div class="drawer-in"><button class="icon-btn" id="closeMenu" type="button" aria-label="Fechar menu">✕</button>${MENU().map(([t, h, x]) => `<a href="${menuHref(h)}"${h.startsWith('wa:') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>${x ? `<div class="sub">${[...new Set(pub.map(v => v.marca))].sort().map(m => `<a href="${url('carros/' + slug(m) + '/')}">${esc(m)}</a>`).join('')}${faixas.slice(0, 3).map(([v, t2]) => `<a href="${url('')}?preco=${v}#estoque">${t2}</a>`).join('')}</div>` : ''}`).join('')}<p class="note" style="margin-top:16px">${ico.pin} Imperatriz e Açailândia – MA</p></div></div>`;
+}
+function footerHtml() {
+  const m = lojas[0];
+  return `<footer class="site-foot"><div class="wrap"><div class="f-grid">
+<div><a href="${url('')}" class="flogo"><img src="${url('assets/logo.webp')}" alt="Borsoi Veículos" width="520" height="196" loading="lazy"></a>${cfg.razaoSocial ? `<p style="margin:0">${esc(cfg.razaoSocial)}</p>` : ''}${cfg.cnpj ? `<p style="margin:0">CNPJ ${esc(cfg.cnpj)}</p>` : ''}${m ? `<p style="margin:6px 0 0">Matriz: ${esc(lojaTxt(m))}</p>` : ''}</div>
+<div><h4>Menu rápido</h4><a href="${url('')}#estoque">Estoque</a><a href="${url('financiamento/')}">Financiamento</a><a href="${url('')}#lojas">Nossas lojas</a>${avaliacoesOn() ? `<a href="${url('')}#avaliacoes">Avaliações</a>` : ''}</div>
+<div><h4>Ajuda</h4>${waNum ? `<a href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">Fale conosco</a><a href="${wa('Olá! Quero avaliar meu carro para vender ou dar de entrada.')}" target="_blank" rel="noopener">Venda seu carro</a>` : ''}${lojas.filter(l => /^https:\/\//.test(l.mapa || '')).map(l => `<a href="${esc(l.mapa)}" target="_blank" rel="noopener">Como chegar: ${esc(l.cidade || l.nome)}</a>`).join('')}</div>
+<div><h4>Redes sociais</h4><div class="soc">${redes().map(([n, u, i]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${i}</a>`).join('')}</div>${waNum ? `<p style="margin:14px 0 0">WhatsApp: ${esc(cfg.telefoneExibicao || '+' + waNum)}</p>` : ''}</div>
+</div><div class="f-bottom"><span>© ${new Date().getFullYear()} Borsoi Veículos – Todos os direitos reservados. Preços e condições sujeitos a alteração sem aviso.</span><span>Seminovos com procedência</span></div></div></footer>`;
+}
+function unidadesSec() {
+  if (!lojas.length) return '';
+  const ufs = [...new Set(lojas.map(l => l.uf).filter(Boolean))];
+  const card = (l, i) => {
+    const num = String(l.whatsapp || cfg.whatsapp || '').replace(/\D/g, '');
+    const tel = l.telefone || cfg.telefoneExibicao || (num ? '+' + num : '');
+    const msg = `Olá! Vim pelo site e quero falar com a ${l.nome}.`;
+    return `<article class="ucard${i === 0 ? ' main' : ''}" data-u="${esc([l.nome, l.cidade, l.uf].join(' ').toLowerCase())}" data-uf="${esc(l.uf || '')}"><div class="u-ph"${l.foto ? ` style="background-image:linear-gradient(180deg,rgba(14,14,16,0) 45%,rgba(14,14,16,.82)),url('${url(l.foto)}-640.webp');background-position:center,center 40%"` : ''}>${i === 0 ? '<span class="u-badge">Matriz</span>' : ''}${l.foto ? '' : `<img class="u-el" src="${url('assets/elemento.webp')}" alt="" width="90" height="70" loading="lazy">`}<span class="uf">${esc(l.cidade || '')}${l.uf ? ' / ' + esc(l.uf) : ''}</span></div>
+<div class="u-bd"><h3>${esc(l.nome)}</h3>${lojaTxt(l) ? `<p class="muted">${esc(lojaTxt(l))}</p>` : ''}${tel ? `<p><b>Telefone/WhatsApp:</b> ${esc(tel)}</p>` : ''}${l.horario ? `<p class="muted">${esc(l.horario)}</p>` : ''}
+<div class="acts">${/^https:\/\//.test(l.mapa || '') ? `<a class="btn ghost sm" href="${esc(l.mapa)}" target="_blank" rel="noopener">Como chegar</a>` : ''}${num ? `<a class="btn sm" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar mensagem</a>` : ''}</div></div></article>`;
+  };
+  return `<section class="sec" id="lojas"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Matriz – Imperatriz / MA</div><h2>Nossas unidades</h2></div>${lojas[0] && /^https:\/\//.test(lojas[0].mapa || '') ? `<a class="link-more" href="${esc(lojas[0].mapa)}" target="_blank" rel="noopener">Ver no mapa →</a>` : ''}</div>
+<div class="ufilters"><input id="uq" type="search" placeholder="Buscar por cidade" aria-label="Buscar unidade por cidade"><select id="uuf" aria-label="Filtrar por estado"><option value="">Todos os estados</option>${ufs.map(u => `<option>${esc(u)}</option>`).join('')}</select></div>
+<div class="u-grid" id="ugrid">${lojas.map(card).join('')}</div><div class="empty hide" id="uvazio">Nenhuma unidade encontrada para essa busca.</div></div></section>`;
+}
+function avaliacoesSec() {
+  if (!avaliacoesOn()) return '';
+  const g = cfg.google || {}, deps = cfg.avaliacoes || [];
+  const badge = g.nota ? `<a href="${esc(g.link || '#')}"${g.link ? ' target="_blank" rel="noopener"' : ''} class="g-badge" aria-label="Nota ${esc(g.nota)} de 5 no Google${g.total ? ', ' + esc(g.total) + ' avaliações' : ''}"><b>${esc(String(g.nota).replace('.', ','))}</b><span><span class="g-stars">★★★★★</span><span>${g.total ? esc(g.total) + ' avaliações no Google' : 'Nota no Google'}</span></span>${g.link ? '<span class="g-go">Ver todas →</span>' : ''}</a>` : '';
+  return `<section class="sec" id="avaliacoes"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">Avaliações reais no Google</div><h2>Quem já comprou e recomenda</h2></div>${badge}</div>
+${deps.length ? `<div class="dep-grid">${deps.map(d => { const e = Math.max(1, Math.min(5, +d.estrelas || 5)); return `<figure class="dep"><div class="stars" aria-label="${e} de 5 estrelas">${'★'.repeat(e)}<span>${'★'.repeat(5 - e)}</span></div><p>${esc(d.texto)}</p><figcaption><span class="av">${esc((String(d.nome || '?').trim()[0] || '?').toUpperCase())}</span><span><b>${esc(d.nome)}</b><br><span>Avaliação no Google${d.quando ? ' · ' + esc(d.quando) : ''}</span></span></figcaption></figure>`; }).join('')}</div>` : ''}</div></section>`;
+}
+function instagramSec() {
+  if (!igUser) return '';
+  const i = cfg.instagramPerfil || {}, posts = (cfg.instagramPosts || []).filter(p => p.img);
+  const bio = i.bio && i.bio.length ? i.bio : ['Seminovos com procedência', '📍 Imperatriz e Açailândia – MA', '💬 Fale com a gente pelo WhatsApp'];
+  const m = lojas[0];
+  const stats = [[i.posts, 'posts'], [i.seguidores, 'seguidores'], [i.seguindo, 'seguindo']].filter(s => s[0] !== undefined && s[0] !== '');
+  return `<section class="ig-sec" id="instagram"><div class="wrap"><div class="ig-head"><div class="eyebrow" style="color:#fff;opacity:.75">Siga a Borsoi Veículos</div></div>
+<div class="ig-prof"><a class="ig-av" href="${igUrl}" target="_blank" rel="noopener" aria-label="Perfil ${esc(igUser)} no Instagram"><span><img src="${url('assets/icon-180.png')}" alt="Foto de perfil Borsoi Veículos" width="180" height="180" loading="lazy"></span></a>
+<div class="ig-info"><div class="ig-row"><h2>${esc(igUser)}</h2><a class="ig-follow" href="${igUrl}" target="_blank" rel="noopener">Seguir</a></div><p class="ig-name">Borsoi Veículos</p>${stats.length ? `<ul class="ig-stats">${stats.map(s => `<li><b>${esc(s[0])}</b> ${s[1]}</li>`).join('')}</ul>` : ''}
+<p class="ig-bio">${bio.map(esc).join('<br>')}${m ? `<br><span class="ig-addr">${esc(lojaTxt(m))}</span>` : ''}</p></div></div>
+${posts.length ? `<div class="ig-tabs"><span>▦ Publicações</span></div><div class="ig-grid">${posts.slice(0, 12).map(p => `<a class="ig-post" href="${esc(p.link || igUrl)}" target="_blank" rel="noopener" aria-label="Abrir publicação no Instagram"><img src="${esc(/^https?:/.test(p.img) ? p.img : url(p.img))}" alt="${esc(p.legenda || 'Publicação da Borsoi Veículos')}" loading="lazy" decoding="async">${p.legenda ? `<span class="ig-ov"><span>${esc(p.legenda)}</span></span>` : ''}</a>`).join('')}</div>` : ''}
+<div class="ig-more"><a href="${igUrl}" target="_blank" rel="noopener">Ver mais no Instagram →</a></div></div></section>`;
+}
+const lojasSec = () => unidadesSec();
 const novo = v => Date.now() - (v.criadoEm || 0) < 10 * 864e5;
 
 const CORES = { branco: '#eeeeec', preto: '#1d1f22', prata: '#b9bec4', cinza: '#6f757c', vermelho: '#c8102e', azul: '#1f4fa3', verde: '#2f6b3a', marrom: '#7a5a3e', bege: '#c9b48f', amarelo: '#d9a520', laranja: '#d9661f' };
@@ -69,14 +157,9 @@ function page({ title, desc, path, body, ld = [], og = 'assets/og.jpg', noindex 
 <link rel="stylesheet" href="${url('assets/site.css')}?v=${VER}">${head}
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('')}
 </head><body class="${bodyClass}">
-<header class="top"><div class="wrap"><a class="logo" href="${url('')}" aria-label="Borsoi Veículos, página inicial"><img src="${url('assets/logo.webp')}" alt="Borsoi Veículos" width="520" height="196"></a>
-<nav class="nav"><a href="${url('')}#estoque">Estoque</a><a href="#lojas">Lojas</a><a href="${url('financiamento/')}">Financiamento</a>${waNum ? `<a class="btn sm wa" href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</nav></div></header>
+${headerHtml()}
 <main>${body}</main>
-<footer class="band"><div class="wrap"><div><img src="${url('assets/logo.webp')}" alt="Borsoi Veículos" width="520" height="196" loading="lazy"><p>Seminovos com procedência.</p></div>
-<div><b style="color:#fff">Lojas</b><br>${lojas.map(l => `${esc(l.nome)}${lojaTxt(l) ? ': ' + esc(lojaTxt(l)) : ''}${/^https:\/\//.test(l.mapa || '') ? ` · <a href="${esc(l.mapa)}" target="_blank" rel="noopener">Como chegar</a>` : ''}`).join('<br>')}</div>
-<div><b style="color:#fff">Atendimento</b><br>${waNum ? `WhatsApp: <a href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">${esc(cfg.telefoneExibicao || '+' + waNum)}</a><br>` : ''}${cfg.instagram ? `Instagram: <a href="https://instagram.com/${esc(String(cfg.instagram).replace('@', ''))}" target="_blank" rel="noopener">@${esc(String(cfg.instagram).replace('@', ''))}</a><br>` : ''}</div>
-<div><b style="color:#fff">Marcas</b><br>${[...new Set(pub.map(v => v.marca))].sort().map(m => `<a href="${url('carros/' + slug(m) + '/')}">${esc(m)}</a>`).join(' · ')}</div></div>
-<div class="wrap note" style="margin-top:20px;color:#8a8a8a">© ${new Date().getFullYear()} Borsoi Veículos. Preços e condições sujeitos a alteração sem aviso.</div></footer>
+${footerHtml()}
 ${waNum ? `<a class="waf" href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${waIcon}</a>` : ''}
 ${mbar}
 <script>window.BV={taxa:${TAXA},wa:${JSON.stringify(waNum)}}</script><script src="${url('assets/site.js')}?v=${VER}" defer></script>
@@ -95,12 +178,21 @@ function capaHero(list, fe) {
   const tem = list.length > 0;
   const faixas = [[60000, 'Até R$ 60 mil'], [80000, 'Até R$ 80 mil'], [100000, 'Até R$ 100 mil'], [150000, 'Até R$ 150 mil'], [200000, 'Até R$ 200 mil']];
   const marcas = [...new Set(list.map(v => v.marca))].sort();
-  return `<section class="band hero capa">${capaSrc ? `<img class="capa-bg" src="${capaSrc.src}" srcset="${capaSrc.set}" sizes="100vw" alt="" width="1200" height="900" fetchpriority="high" decoding="async">` : ''}<div class="wrap"><div>
+  const slide1 = `<div class="slide on" data-n="1">${capaSrc ? `<img class="capa-bg" src="${capaSrc.src}" srcset="${capaSrc.set}" sizes="100vw" alt="" width="1200" height="900" fetchpriority="high" decoding="async">` : ''}<div class="wrap"><div>
 <img class="el" src="${url('assets/elemento.webp')}" alt="" width="180" height="139"><h1>Seminovos com procedência em Imperatriz e Açailândia</h1>
 <p>${tem ? `${list.length} ${list.length === 1 ? 'carro' : 'carros'} com ficha completa, fotos e simulação de parcela.` : 'Carros revisados, documentação em dia e atendimento rápido pelo WhatsApp.'}</p>
 <form class="qbusca" id="${tem ? 'sf' : 'qb'}" role="search" action="${url('')}"><label for="${tem ? 'sq' : 'qm'}">Qual carro você procura?</label><div class="qrow"><input id="${tem ? 'sq' : 'qm'}" name="q" type="search" list="qml" placeholder="Marca ou modelo" autocomplete="off"><datalist id="qml">${marcas.map(m => `<option value="${esc(m)}">`).join('')}</datalist><select id="qp" aria-label="Faixa de preço"><option value="">Qualquer preço</option>${faixas.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><button class="btn">${tem ? 'Buscar' : 'Pedir no WhatsApp'}</button></div></form>
 ${waNum ? `<a class="btn wa capa-wa" href="${wa('Olá! Vim pelo site da Borsoi Veículos e quero falar com um consultor.')}" target="_blank" rel="noopener">${waIcon.replace('width="30" height="30"', 'width="20" height="20"')} Falar com um consultor</a>` : ''}
-</div>${fe ? `<a class="feat" href="${url('carros/' + vslug(fe) + '/')}"><div class="ph">${foto(fe, 0)}</div><span class="tag">${brl(fe.preco)}</span><div style="margin-top:12px"><h3>${esc(titulo(fe))} ${esc(anos(fe))}</h3><div class="note" style="color:#aaa">${esc(fe.versao)} · ${esc(kmf(fe.km))}</div></div></a>` : ''}</div></section>`;
+</div>${fe ? `<a class="feat" href="${url('carros/' + vslug(fe) + '/')}"><div class="ph">${foto(fe, 0)}</div><span class="tag">${brl(fe.preco)}</span><div style="margin-top:12px"><h3>${esc(titulo(fe))} ${esc(anos(fe))}</h3><div class="note" style="color:#aaa">${esc(fe.versao)} · ${esc(kmf(fe.km))}</div></div></a>` : ''}</div></div>`;
+  const fotoCarro = v => v && (v.fotos || [])[0] ? url(v.fotos[0]) + '.webp' : '';
+  const padrao = [
+    { eyebrow: 'Financiamento', titulo: 'Seu seminovo com *parcela que cabe* no bolso', sub: 'Simule a parcela do carro que você quer e receba a proposta pelo WhatsApp.', botao: 'Simular parcela', link: 'financiamento/', foto: fotoCarro(list[0]) },
+    { eyebrow: 'Troca', titulo: 'Seu usado *vale como entrada*', sub: 'Traga seu carro para avaliação e use o valor na compra do seu próximo seminovo.', botao: 'Avaliar meu carro', link: 'wa:Olá! Quero avaliar meu carro para dar de entrada.', foto: fotoCarro(list[1]) }
+  ];
+  const extras = (cfg.banners && cfg.banners.length ? cfg.banners : padrao).slice(0, 4);
+  const em = t => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  const slides = [slide1, ...extras.map((b, i) => { const f = b.foto ? (/^https?:/.test(b.foto) ? b.foto : (b.foto.startsWith('/') || b.foto.startsWith('assets') || b.foto.startsWith('fotos') ? url(b.foto.replace(/^\//, '')) : b.foto)) : ''; return `<div class="slide${f ? '' : ' sem-foto'}" data-n="${i + 2}">${f ? `<img class="capa-bg" src="${esc(f)}" alt="" loading="lazy" decoding="async">` : ''}<div class="wrap"><div><div class="eyebrow">${esc(b.eyebrow || 'Borsoi Veículos')}</div><h2 class="h1">${em(b.titulo)}</h2>${b.sub ? `<p>${esc(b.sub)}</p>` : ''}${b.botao ? `<a class="btn" href="${esc(lnk(b.link))}"${ext(b.link)}>${esc(b.botao)}</a>` : ''}</div></div></div>`; })];
+  return `<section class="hero capa carr" id="hero" aria-roledescription="carrossel" aria-label="Destaques">${slides.join('')}${slides.length > 1 ? `<button class="hero-nav p" type="button" data-dir="-1" aria-label="Banner anterior">‹</button><button class="hero-nav n" type="button" data-dir="1" aria-label="Próximo banner">›</button><div class="dots"><button type="button" class="pause-btn" data-pausa aria-pressed="false" aria-label="Pausar movimento automático">❚❚</button>${slides.map((_, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}" aria-label="Banner ${i + 1}"></button>`).join('')}</div>` : ''}</section>`;
 }
 function listing(list, { h1, intro, path, title, desc, crumbs = '', capa = false }) {
   const fe = list.filter(v => v.destaque).sort((a, b) => b.preco - a.preco)[0] || list[0];
@@ -118,7 +210,7 @@ ${sel('cambio', 'Câmbio', uniq('cambio'))}${sel('comb', 'Combustível', uniq('c
 <button class="btn ghost" id="limpar" type="button">Limpar filtros</button></div></details></aside>
 <div><div class="bar"><h2 id="cnt">${list.length} ${list.length === 1 ? 'carro disponível' : 'carros disponíveis'}</h2><select id="ord" aria-label="Ordenar"><option value="t">Recém-chegados</option><option value="preco">Menor preço</option><option value="-preco">Maior preço</option><option value="km">Menor km</option><option value="-ano">Mais novo</option></select></div>
 <div class="grid" id="grid">${sorted.map((v, i) => card(v, i < 3)).join('') || '<div class="empty">Estoque sendo atualizado. Fale com a gente no WhatsApp.</div>'}</div><div class="empty hide" id="vazio">Nenhum carro com esses filtros. Tente ampliar a busca ou <a href="${wa('Olá! Estou procurando um carro e não achei no site.')}" target="_blank" rel="noopener">peça pelo WhatsApp</a>.</div>
-<p class="note">*Parcela estimada com 30% de entrada e taxa de ${(TAXA * 100).toFixed(2).replace('.', ',')}% a.m., sujeita a análise de crédito.</p></div></div></section>` : vazioSec()}${lojasSec()}`;
+<p class="note">*Parcela estimada com 30% de entrada e taxa de ${(TAXA * 100).toFixed(2).replace('.', ',')}% a.m., sujeita a análise de crédito.</p></div></div></section>` : vazioSec()}${lojasSec()}${capa ? avaliacoesSec() + instagramSec() : ''}`;
   return page({ title, desc, path, body, head: capa ? capaHead : '', ld: [dealerLd, { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: sorted.map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: abs('carros/' + vslug(v) + '/'), name: `${titulo(v)} ${anos(v)}` })) }] });
 }
 

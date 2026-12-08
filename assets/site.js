@@ -84,3 +84,56 @@ if (ff) ff.onsubmit = e => {
   track('financiamento_enviado'); const u = wa(t); if (u) location.href = u;
 };
 }
+
+{
+const $ = s => document.querySelector(s);
+// ---- menu, busca do topo e gaveta no celular ----
+{
+  const sb = $('#searchbar'), bs = $('#btnSearch'), dr = $('#drawer');
+  if (bs && sb) bs.onclick = () => { sb.hidden = !sb.hidden; bs.setAttribute('aria-expanded', !sb.hidden); if (!sb.hidden) sb.querySelector('input').focus() };
+  if ($('#btnMenu') && dr) {
+    $('#btnMenu').onclick = () => { dr.hidden = false };
+    dr.onclick = e => { if (e.target === dr || e.target.closest('#closeMenu') || e.target.closest('a')) dr.hidden = true };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { dr.hidden = true; if (sb) sb.hidden = true } });
+  }
+}
+// ---- filtros vindos do menu (?marca, ?carr, ?preco, ?ord) ----
+{
+  const P = new URLSearchParams(location.search); let mexeu = false;
+  for (const [k, f] of [['marca', 'marca'], ['carr', 'carr'], ['preco', 'preco'], ['cambio', 'cambio']]) {
+    const v = P.get(k), s = $(`[data-f="${f}"]`);
+    if (v && s) { s.value = v; s.dispatchEvent(new Event('change')); mexeu = true }
+  }
+  const o = P.get('ord'), so = $('#ord');
+  if (o && so) { so.value = o; so.dispatchEvent(new Event('change')); mexeu = true }
+  if ((mexeu || P.get('q')) && $('#estoque')) setTimeout(() => $('#estoque').scrollIntoView(), 50);
+}
+// ---- banners em loop ----
+{
+  const hero = $('#hero.carr'), slides = hero ? [...hero.querySelectorAll('.slide')] : [];
+  if (slides.length > 1) {
+    const dots = [...hero.querySelectorAll('.dots button[data-i]')], pb = hero.querySelector('[data-pausa]');
+    let i = 0, timer = null, pausado = false, foco = false;
+    try { pausado = localStorage.getItem('bv-pausa') === '1' } catch (e) {}
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = n => { i = (n + slides.length) % slides.length; slides.forEach((s, k) => s.classList.toggle('on', k === i)); dots.forEach((d, k) => d.classList.toggle('on', k === i)) };
+    const marca = () => { pb.setAttribute('aria-pressed', pausado); pb.setAttribute('aria-label', (pausado ? 'Continuar' : 'Pausar') + ' movimento automático'); pb.textContent = pausado ? '▶' : '❚❚' };
+    const reset = () => { clearInterval(timer); if (!reduz) timer = setInterval(() => { if (!pausado && !foco) go(i + 1) }, 6000) };
+    hero.querySelectorAll('.hero-nav').forEach(b => b.onclick = () => { go(i + +b.dataset.dir); reset() });
+    dots.forEach((d, k) => d.onclick = () => { go(k); reset() });
+    pb.onclick = () => { pausado = !pausado; try { localStorage.setItem('bv-pausa', pausado ? '1' : '0') } catch (e) {} marca() };
+    hero.addEventListener('focusin', () => foco = true); hero.addEventListener('focusout', () => foco = false);
+    let x0 = null; hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX }, { passive: true });
+    hero.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) { go(i + (dx < 0 ? 1 : -1)); reset() } x0 = null }, { passive: true });
+    marca(); reset();
+  }
+}
+// ---- unidades ----
+{
+  const q = $('#uq'), uf = $('#uuf'), cards = [...document.querySelectorAll('#ugrid .ucard')];
+  if (q && uf && cards.length) {
+    const draw = () => { const t = q.value.trim().toLowerCase(); let n = 0; cards.forEach(c => { const ok = (!uf.value || c.dataset.uf === uf.value) && (!t || c.dataset.u.includes(t)); c.classList.toggle('hide', !ok); if (ok) n++ }); $('#uvazio').classList.toggle('hide', n > 0) };
+    q.oninput = draw; uf.onchange = draw;
+  }
+}
+}
