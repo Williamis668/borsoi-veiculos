@@ -7,7 +7,7 @@ const SITE = (process.env.SITE_URL || 'http://localhost:8080').replace(/\/$/, ''
 const BASE = ((process.env.BASE_PATH || '').replace(/\/$/, '')) + '/';
 const REPO = process.env.GITHUB_REPOSITORY || 'Williamis668/borsoi-veiculos';
 const OUT = 'dist';
-const cars = JSON.parse(readFileSync('data/veiculos.json', 'utf8'));
+const cars = JSON.parse(readFileSync('data/veiculos.json', 'utf8')).map(v => { for (const k in v) if (typeof v[k] === 'string') v[k] = v[k].trim(); if (!Number.isInteger(v.km) && v.km < 1000) v.km = Math.round(v.km * 1000); return v; });
 const cfg = JSON.parse(readFileSync('data/config.json', 'utf8'));
 const TAXA = (Number(cfg.taxaMensal) || 1.89) / 100;
 const VER = Date.now().toString(36);
@@ -184,11 +184,11 @@ function capaHero(list, fe) {
 <p>Garantia sobre o carro todo* e procedência Grupo Borsoi. ${tem ? `${list.length === 1 ? 'Veja o carro disponível' : `Escolha entre ${list.length} carros`} e fale com um consultor.` : 'Diga o carro que você procura e um consultor te responde no WhatsApp.'}</p>
 <form class="qbusca" id="${tem ? 'sf' : 'qb'}" role="search" action="${url('')}"><label for="${tem ? 'sq' : 'qm'}">Qual carro você procura?</label><div class="qrow"><input id="${tem ? 'sq' : 'qm'}" name="q" type="search" list="qml" placeholder="Marca ou modelo" autocomplete="off"><datalist id="qml">${marcas.map(m => `<option value="${esc(m)}">`).join('')}</datalist><select id="qp" aria-label="Faixa de preço"><option value="">Qualquer preço</option>${faixas.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><button class="btn">${tem ? 'Buscar' : 'Pedir no WhatsApp'}</button></div></form>
 ${waNum ? `<a class="btn wa capa-wa" href="${wa('Olá! Vim pelo site da Borsoi Veículos e quero falar com um consultor.')}" target="_blank" rel="noopener">${waIcon.replace('width="30" height="30"', 'width="20" height="20"')} Falar com um consultor</a>` : ''}<p class="nota-capa">*Conforme as condições de garantia informadas pelo consultor.</p>
-</div>${fe ? `<a class="feat" href="${url('carros/' + vslug(fe) + '/')}"><div class="ph">${foto(fe, 0)}</div><span class="tag">${brl(fe.preco)}</span><div style="margin-top:12px"><h3>${esc(titulo(fe))} ${esc(anos(fe))}</h3><div class="note" style="color:#aaa">${esc(fe.versao)} · ${esc(kmf(fe.km))}</div></div></a>` : ''}</div></div>`;
+</div></div></div>`;
   const fotoCarro = v => v && (v.fotos || [])[0] ? url(v.fotos[0]) + '.webp' : '';
   const padrao = [
     { eyebrow: 'Financiamento', titulo: 'Você diz quanto pode pagar. *A gente monta a parcela.*', sub: 'Simule em 1 minuto e receba a proposta no WhatsApp, sem compromisso.', botao: 'Simular minha parcela', link: 'financiamento/', foto: fotoCarro(list[0]) },
-    { eyebrow: 'Documentação em dia', titulo: '*IPVA 2026 pago.* Você só pega a chave.', sub: 'Procedência Grupo Borsoi: você sabe de onde vem o carro que está levando.', nota: '*Garantia e IPVA conforme as condições informadas pelo consultor.', botao: 'Ver carros disponíveis', link: '#estoque', foto: fotoCarro(list[1]) }
+    { eyebrow: 'Documentação em dia', titulo: '*IPVA 2027 pago* em carros selecionados', sub: 'Pergunte quais carros já saem com o IPVA do ano que vem quitado. Procedência Grupo Borsoi.', nota: 'Benefício válido só para os carros indicados pelo consultor.', botao: 'Quais carros têm IPVA pago?', link: 'wa:Olá! Quais carros estão com o IPVA 2027 pago?', foto: fotoCarro(list[1]) }
   ];
   const extras = (cfg.banners && cfg.banners.length ? cfg.banners : padrao).slice(0, 4);
   const em = t => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -280,6 +280,7 @@ writeFileSync(join(OUT, '404.html'), page({ title: 'Página não encontrada | Bo
 cpSync('assets', join(OUT, 'assets'), { recursive: true });
 if (existsSync('fotos')) cpSync('fotos', join(OUT, 'fotos'), { recursive: true });
 cpSync('admin', join(OUT, 'admin'), { recursive: true });
+writeFileSync(join(OUT, 'admin', 'index.html'), readFileSync('admin/index.html', 'utf8').replace(/(src|href)="(config\.js|admin\.js|\.\.\/assets\/[\w.-]+\.css)"/g, `$1="$2?v=${VER}"`));
 writeFileSync(join(OUT, 'admin', 'config.js'), `window.BV_ADMIN=${JSON.stringify({ repo: REPO, branch: 'main', base: BASE })};`);
 const urls = ['', 'financiamento/', 'privacidade/', ...marcas.map(m => 'carros/' + slug(m) + '/'), ...pub.map(v => 'carros/' + vslug(v) + '/')];
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${abs(u)}</loc></url>`).join('')}</urlset>`);
