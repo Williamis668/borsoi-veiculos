@@ -80,7 +80,7 @@ function footerHtml() {
   return `<footer class="site-foot"><div class="wrap"><div class="f-grid">
 <div><a href="${url('')}" class="flogo"><img src="${url('assets/logo.webp')}" alt="Borsoi Veículos" width="520" height="196" loading="lazy"></a>${cfg.razaoSocial ? `<p style="margin:0">${esc(cfg.razaoSocial)}</p>` : ''}${cfg.cnpj ? `<p style="margin:0">CNPJ ${esc(cfg.cnpj)}</p>` : ''}${m ? `<p style="margin:6px 0 0">Matriz: ${esc(lojaTxt(m))}</p>` : ''}</div>
 <div><h4>Menu rápido</h4><a href="${url('')}#estoque">Estoque</a><a href="${url('financiamento/')}">Financiamento</a><a href="${url('')}#lojas">Nossas lojas</a>${avaliacoesOn() ? `<a href="${url('')}#avaliacoes">Avaliações</a>` : ''}</div>
-<div><h4>Ajuda</h4>${waNum ? `<a href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">Fale conosco</a><a href="${wa('Olá! Quero avaliar meu carro para vender ou dar de entrada.')}" target="_blank" rel="noopener">Venda seu carro</a>` : ''}${lojas.filter(l => /^https:\/\//.test(l.mapa || '')).map(l => `<a href="${esc(l.mapa)}" target="_blank" rel="noopener">Como chegar: ${esc(l.cidade || l.nome)}</a>`).join('')}</div>
+<div><h4>Ajuda</h4>${waNum ? `<a href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">Fale conosco</a><a href="${wa('Olá! Quero avaliar meu carro para vender ou dar de entrada.')}" target="_blank" rel="noopener">Venda seu carro</a>` : ''}${lojas.filter(l => /^https:\/\//.test(l.mapa || '')).map(l => `<a href="${esc(l.mapa)}" target="_blank" rel="noopener">Como chegar: ${esc(l.cidade || l.nome)}</a>`).join('')}<a href="${url('privacidade/')}">Política de privacidade</a></div>
 <div><h4>Redes sociais</h4><div class="soc">${redes().map(([n, u, i]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${i}</a>`).join('')}</div>${waNum ? `<p style="margin:14px 0 0">WhatsApp: ${esc(cfg.telefoneExibicao || '+' + waNum)}</p>` : ''}</div>
 </div><div class="f-bottom"><span>© ${new Date().getFullYear()} Borsoi Veículos – Todos os direitos reservados. Preços e condições sujeitos a alteração sem aviso.</span><span>Seminovos com procedência</span></div></div></footer>`;
 }
@@ -154,7 +154,7 @@ function page({ title, desc, path, body, ld = [], og = 'assets/og.jpg', noindex 
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:image" content="${og.startsWith('http') ? og : abs(og)}"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141414"><link rel="icon" href="${url('assets/favicon.png')}"><link rel="apple-touch-icon" href="${url('assets/icon-180.png')}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;600&display=swap">
+<meta name="referrer" content="strict-origin-when-cross-origin"><link rel="stylesheet" href="${url('assets/fonts.css')}?v=${VER}">
 <link rel="stylesheet" href="${url('assets/site.css')}?v=${VER}">${head}
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('')}
 </head><body class="${bodyClass}">
@@ -237,7 +237,7 @@ ${vend ? '' : `<div class="box sim" id="simular" data-preco="${v.preco}" data-ca
 <label class="note">Entrada: <b id="ev"></b><input type="range" id="ent" min="0" max="${v.preco}" step="1000" value="${Math.round(v.preco * .3 / 1000) * 1000}"></label>
 <label class="note">Prazo<select id="prz">${[24, 36, 48, 60].map(x => `<option ${x === 48 ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
 <div><span class="note">Parcela estimada</span><div class="res" id="pv"></div></div>
-<form id="lf" class="sim"><div class="row2"><input id="ln" required placeholder="Seu nome" autocomplete="name" aria-label="Nome"><input id="lc" placeholder="Sua cidade" autocomplete="address-level2" aria-label="Cidade"></div><button class="btn dark">Enviar simulação no WhatsApp</button></form>
+<form id="lf" class="sim"><div class="row2"><input id="ln" required placeholder="Seu nome" autocomplete="name" aria-label="Nome"><input id="lc" placeholder="Sua cidade" autocomplete="address-level2" aria-label="Cidade"></div><button class="btn dark">Enviar simulação no WhatsApp</button><p class="aviso-priv">Seus dados vão só na mensagem do WhatsApp; o site não guarda nada. <a href="${url('privacidade/')}">Política de privacidade</a></p></form>
 <p class="note" style="margin:0">Valores estimados com taxa de ${(TAXA * 100).toFixed(2).replace('.', ',')}% a.m., sujeitos a aprovação de crédito.</p></div>`}</div></div>
 ${sim.length ? `<h2 style="margin:36px 0 16px">Carros parecidos</h2><div class="grid">${sim.map(c => card(c)).join('')}</div>` : ''}</div></section>${lojasSec()}`;
   const mbar = !vend && link ? `<div class="mbar"><div style="flex:1"><div class="price" style="font-size:20px">${brl(v.preco)}</div><div class="note">${esc(titulo(v))} ${esc(anos(v))}</div></div><a class="btn wa" href="${link}" target="_blank" rel="noopener" data-ev="whatsapp">WhatsApp</a></div>` : '';
@@ -246,8 +246,25 @@ ${sim.length ? `<h2 style="margin:36px 0 16px">Carros parecidos</h2><div class="
 
 function financiamento() {
   const body = `<section class="band"><div class="wrap" style="max-width:640px"><h1>Financie seu seminovo</h1><p>Escolha um carro no estoque e simule a parcela na página dele, ou mande seus dados e um consultor monta a proposta com você pelo WhatsApp.</p>
-<form id="ff" class="box sim"><input id="fn" required placeholder="Seu nome" aria-label="Nome"><input id="fc" placeholder="Carro que procura (opcional)" aria-label="Carro que procura"><input id="fe" placeholder="Valor de entrada (opcional)" inputmode="numeric" aria-label="Entrada"><button class="btn wa">Enviar no WhatsApp</button></form></div></section>${lojasSec()}`;
+<form id="ff" class="box sim"><input id="fn" required placeholder="Seu nome" aria-label="Nome"><input id="fc" placeholder="Carro que procura (opcional)" aria-label="Carro que procura"><input id="fe" placeholder="Valor de entrada (opcional)" inputmode="numeric" aria-label="Entrada"><button class="btn wa">Enviar no WhatsApp</button><p class="aviso-priv">Seus dados vão só na mensagem do WhatsApp; o site não guarda nada. <a href="${url('privacidade/')}">Política de privacidade</a></p></form></div></section>${lojasSec()}`;
   return page({ title: 'Financiamento de seminovos | Borsoi Veículos', desc: 'Simule o financiamento do seu seminovo na Borsoi Veículos e receba a proposta pelo WhatsApp.', path: 'financiamento/', body, ld: [dealerLd] });
+}
+
+function privacidade() {
+  const ctrl = [cfg.razaoSocial, cfg.cnpj ? 'CNPJ ' + cfg.cnpj : ''].filter(Boolean).join(', ') || 'Borsoi Veículos';
+  const end = lojas[0] ? lojaTxt(lojas[0]) : '';
+  const contato = waNum ? `<a href="${wa('Olá! Quero falar sobre meus dados pessoais (LGPD).')}" target="_blank" rel="noopener">WhatsApp ${esc(cfg.telefoneExibicao || '')}</a>` : 'nossas lojas';
+  const body = `<section class="band"><div class="wrap texto-legal" style="max-width:760px"><h1>Política de privacidade</h1><p><em>Atualizada em 08/12/2026.</em></p>
+<p>Esta página explica, de forma simples, como o site da Borsoi Veículos trata dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+<h2>Quem é o responsável</h2><p>${esc(ctrl)}${end ? ', ' + esc(end) : ''}, que opera a marca Borsoi Veículos.</p>
+<h2>Quais dados o site coleta</h2><ul><li>O site <strong>não tem cadastro, login nem banco de dados de clientes</strong>.</li><li>Quando você preenche uma simulação, um pedido de financiamento ou a busca e toca em enviar, o site apenas monta uma mensagem e abre o seu WhatsApp. Nome, cidade, carro de interesse e valor de entrada só chegam até nós se você mesmo enviar essa mensagem.</li><li>O site guarda no seu próprio navegador apenas uma preferência técnica (se você pausou o carrossel de banners). Isso não identifica você e não é enviado a ninguém.</li><li>Não usamos cookies de publicidade nem ferramentas de rastreamento neste site.</li></ul>
+<h2>Para que usamos</h2><p>Os dados que você nos manda pelo WhatsApp servem para responder seu contato, enviar propostas, simular financiamento e agendar visitas ou avaliação do seu carro. A base legal é o seu pedido (procedimentos preliminares a um contrato) e, quando for o caso, o nosso legítimo interesse em dar retorno ao atendimento.</p>
+<h2>Com quem compartilhamos</h2><ul><li><strong>WhatsApp (Meta)</strong>, por onde a conversa acontece.</li><li><strong>Bancos e financeiras</strong>, somente quando você pede uma proposta de financiamento e autoriza a análise.</li><li><strong>Google Maps e Instagram</strong>, apenas se você clicar nos links dessas plataformas. Ao abrir esses serviços valem as políticas deles.</li></ul><p>Não vendemos dados pessoais.</p>
+<h2>Por quanto tempo guardamos</h2><p>As conversas ficam guardadas enquanto houver atendimento ou negociação e pelo prazo exigido por lei para vendas e contratos. Você pode pedir a exclusão a qualquer momento, salvo quando a lei nos obrigar a manter.</p>
+<h2>Seus direitos</h2><p>Você pode pedir para confirmar se tratamos seus dados, acessar, corrigir, apagar, saber com quem compartilhamos e revogar o consentimento. Basta falar com a gente pelo ${contato}. Você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+<h2>Avaliações e fotos</h2><p>As avaliações exibidas são públicas no Google e mostramos apenas o nome como aparece lá. As fotos de clientes vêm do nosso Instagram. Se você aparece em alguma e quer que ela seja retirada, é só pedir pelo mesmo contato.</p>
+<h2>Segurança</h2><p>O site é servido apenas por conexão segura (HTTPS). A área de gestão do estoque é restrita à equipe e não aparece em buscadores.</p></div></section>`;
+  return page({ title: 'Política de privacidade | Borsoi Veículos', desc: 'Como a Borsoi Veículos trata dados pessoais no site, conforme a LGPD.', path: 'privacidade/', body });
 }
 
 // ---------- escrita ----------
@@ -258,12 +275,13 @@ const marcas = [...new Set(pub.map(v => v.marca))];
 for (const m of marcas) { const l = pub.filter(v => v.marca === m); w('carros/' + slug(m), listing(l, { h1: `${m} seminovos`, intro: `${l.length} ${m} em estoque na Borsoi Veículos, com ficha completa, fotos e simulação de parcela.`, path: 'carros/' + slug(m) + '/', title: `${m} seminovos à venda | Borsoi Veículos`, desc: `${l.length} carros ${m} seminovos à venda na Borsoi Veículos. Veja fotos, preços e simule o financiamento.`, crumbs: `<div class="note" style="color:#aaa;margin-bottom:8px"><a href="${url('')}" style="color:#fff">Estoque</a> › ${esc(m)}</div>` })); }
 for (const v of paged) w('carros/' + vslug(v), vdp(v));
 w('financiamento', financiamento());
+w('privacidade', privacidade());
 writeFileSync(join(OUT, '404.html'), page({ title: 'Página não encontrada | Borsoi Veículos', desc: 'Página não encontrada.', path: '404.html', noindex: true, body: `<section class="band"><div class="wrap empty"><h2>Este carro não está mais no site</h2><p>Ele pode ter sido vendido. <a href="${url('')}">Veja o estoque atualizado</a>.</p></div></section>` }));
 cpSync('assets', join(OUT, 'assets'), { recursive: true });
 if (existsSync('fotos')) cpSync('fotos', join(OUT, 'fotos'), { recursive: true });
 cpSync('admin', join(OUT, 'admin'), { recursive: true });
 writeFileSync(join(OUT, 'admin', 'config.js'), `window.BV_ADMIN=${JSON.stringify({ repo: REPO, branch: 'main', base: BASE })};`);
-const urls = ['', 'financiamento/', ...marcas.map(m => 'carros/' + slug(m) + '/'), ...pub.map(v => 'carros/' + vslug(v) + '/')];
+const urls = ['', 'financiamento/', 'privacidade/', ...marcas.map(m => 'carros/' + slug(m) + '/'), ...pub.map(v => 'carros/' + vslug(v) + '/')];
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${abs(u)}</loc></url>`).join('')}</urlset>`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nDisallow: ${BASE}admin/\nSitemap: ${abs('sitemap.xml')}\n`);
 writeFileSync(join(OUT, 'feed-meta.csv'), ['vehicle_id,title,description,make,model,year,mileage.value,mileage.unit,price,url,image[0].url,state_of_vehicle,body_style,transmission,fuel_type,exterior_color,availability', ...pub.map(v => [v.ref || v.id, `${titulo(v)} ${v.versao || ''}`, `${titulo(v)} ${v.versao || ''} ${anos(v)}`, v.marca, v.modelo, v.anoMod, v.km, 'KM', `${v.preco} BRL`, abs('carros/' + vslug(v) + '/'), (v.fotos || [])[0] ? abs(v.fotos[0] + '.webp') : abs('assets/og.jpg'), 'USED', v.carroceria, v.cambio, v.combustivel, v.cor, v.status === 'reservado' ? 'PENDING' : 'AVAILABLE'].map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(','))].join('\n'));
