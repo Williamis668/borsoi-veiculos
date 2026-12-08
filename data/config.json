@@ -1,115 +1,109 @@
 {
- "nome": "Borsoi Veículos",
- "whatsapp": "5599992262481",
- "telefoneExibicao": "(99) 9226-2481",
- "instagram": "@borsoi.veiculos",
- "taxaMensal": 1.89,
- "lojas": [
-  {
-   "nome": "Loja Matriz Imperatriz",
-   "endereco": "BR-010, Av. Marginal Direita, 12, Jardim Tropical",
-   "cidade": "Imperatriz",
-   "uf": "MA",
-   "mapa": "https://maps.app.goo.gl/XgP98bxhh8BJ4tF3A",
-   "cep": "65903-140",
-   "foto": "assets/fachada-matriz"
-  },
-  {
-   "nome": "Filial Açailândia",
-   "endereco": "R. Dorgival Pinheiro de Souza, 1418",
-   "cidade": "Açailândia",
-   "uf": "MA",
-   "mapa": "https://maps.app.goo.gl/oY6fhK6R6ECatC8v9",
-   "cep": "65930-000"
-  }
- ],
- "instagramPerfil": {
-  "posts": "590",
-  "seguidores": "12,6 mil",
-  "seguindo": "279",
-  "avatar": "assets/ig/avatar.webp",
-  "bio": [
-   "🏆 Veículos seminovos!",
-   "📍 Imperatriz e Açailândia - MA",
-   "🤝 Vendemos | Trocamos | Compramos"
+  "nome": "Borsoi Veículos",
+  "whatsapp": "5599992262481",
+  "telefoneExibicao": "(99) 9226-2481",
+  "instagram": "@borsoi.veiculos",
+  "taxaMensal": 1.89,
+  "lojas": [
+    {
+      "nome": "Loja Matriz Imperatriz",
+      "endereco": "BR-010, Av. Marginal Direita, 12, Jardim Tropical",
+      "cidade": "Imperatriz",
+      "uf": "MA",
+      "mapa": "https://maps.app.goo.gl/XgP98bxhh8BJ4tF3A",
+      "cep": "65903-140",
+      "foto": "assets/fachada-matriz"
+    },
+    {
+      "nome": "Filial Açailândia",
+      "endereco": "R. Dorgival Pinheiro de Souza, 1418",
+      "cidade": "Açailândia",
+      "uf": "MA",
+      "mapa": "https://maps.app.goo.gl/oY6fhK6R6ECatC8v9",
+      "cep": "65930-000"
+    }
   ],
-  "linkBio": "https://tinyurl.com/borsoiveiculos"
- },
- "instagramPosts": [
-  {
-   "img": "assets/ig/post01.webp"
+  "instagramPerfil": {
+    "posts": "590",
+    "seguidores": "12,6 mil",
+    "seguindo": "279",
+    "avatar": "assets/ig/avatar.webp",
+    "bio": [
+      "🏆 Veículos seminovos!",
+      "📍 Imperatriz e Açailândia - MA",
+      "🤝 Vendemos | Trocamos | Compramos"
+    ],
+    "linkBio": "https://tinyurl.com/borsoiveiculos"
   },
-  {
-   "img": "assets/ig/post02.webp"
+  "instagramPosts": [
+    {
+      "img": "assets/ig/post01.webp"
+    },
+    {
+      "img": "assets/ig/post02.webp"
+    },
+    {
+      "img": "assets/ig/post03.webp"
+    },
+    {
+      "img": "assets/ig/post04.webp"
+    },
+    {
+      "img": "assets/ig/post05.webp"
+    },
+    {
+      "img": "assets/ig/post06.webp"
+    },
+    {
+      "img": "assets/ig/post07.webp"
+    },
+    {
+      "img": "assets/ig/post08.webp"
+    },
+    {
+      "img": "assets/ig/post09.webp"
+    },
+    {
+      "img": "assets/ig/post10.webp"
+    },
+    {
+      "img": "assets/ig/post11.webp"
+    },
+    {
+      "img": "assets/ig/post12.webp"
+    }
+  ],
+  "avaliacoes": [
+    {
+      "nome": "Alessandra Nascimento",
+      "texto": "Excelente empresa. Atendimento muito bom",
+      "quando": "10 meses atrás",
+      "estrelas": 5
+    },
+    {
+      "nome": "Patricia Aguiar Emidio",
+      "texto": "Ótimo",
+      "quando": "10 meses atrás",
+      "estrelas": 5
+    },
+    {
+      "nome": "lucas almeida",
+      "texto": "",
+      "quando": "10 meses atrás",
+      "estrelas": 5
+    },
+    {
+      "nome": "marcelo dos passos",
+      "texto": "",
+      "quando": "10 meses atrás",
+      "estrelas": 5
+    }
+  ],
+  "google": {
+    "nota": "5,0",
+    "total": "",
+    "link": "https://maps.app.goo.gl/XgP98bxhh8BJ4tF3A"
   },
-  {
-   "img": "assets/ig/post03.webp"
-  },
-  {
-   "img": "assets/ig/post04.webp"
-  },
-  {
-   "img": "assets/ig/post05.webp"
-  },
-  {
-   "img": "assets/ig/post06.webp"
-  },
-  {
-   "img": "assets/ig/post07.webp"
-  },
-  {
-   "img": "assets/ig/post08.webp"
-  },
-  {
-   "img": "assets/ig/post09.webp"
-  },
-  {
-   "img": "assets/ig/post10.webp"
-  },
-  {
-   "img": "assets/ig/post11.webp"
-  },
-  {
-   "img": "assets/ig/post12.webp"
-  }
- ],
- "avaliacoes": [
-  {
-   "nome": "Williamis Souza Carvalho",
-   "texto": "Carros de confiança e procedência. Pastor Gian já está mais de 30 anos na região com o grupo Borsoi. 👏👏",
-   "quando": "10 meses atrás",
-   "estrelas": 5
-  },
-  {
-   "nome": "Alessandra Nascimento",
-   "texto": "Excelente empresa. Atendimento muito bom",
-   "quando": "10 meses atrás",
-   "estrelas": 5
-  },
-  {
-   "nome": "Patricia Aguiar Emidio",
-   "texto": "Ótimo",
-   "quando": "10 meses atrás",
-   "estrelas": 5
-  },
-  {
-   "nome": "lucas almeida",
-   "texto": "",
-   "quando": "10 meses atrás",
-   "estrelas": 5
-  },
-  {
-   "nome": "marcelo dos passos",
-   "texto": "",
-   "quando": "10 meses atrás",
-   "estrelas": 5
-  }
- ],
- "google": {
-  "nota": "5,0",
-  "total": "",
-  "link": "https://maps.app.goo.gl/XgP98bxhh8BJ4tF3A"
- },
- "razaoSocial": "Adonai Comércio e Representações Ltda",
- "cnpj": "35.157.056/0001-39"
+  "razaoSocial": "Adonai Comércio e Representações Ltda",
+  "cnpj": "35.157.056/0001-39"
 }
