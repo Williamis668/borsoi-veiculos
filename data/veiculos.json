@@ -1,11 +1,11 @@
 [
  {
   "marca": "Fiat",
-  "modelo": "ARGO",
-  "versao": "TREKKING",
+  "modelo": " ARGO",
+  "versao": " TREKKING",
   "anoFab": 0,
   "anoMod": 2020,
-  "km": 65642,
+  "km": 65.642,
   "preco": 67200,
   "precoAnterior": 0,
   "cambio": "Manual",
@@ -36,10 +36,10 @@
    "fotos/vmxeqpkhy/mxeqq93o0"
   ],
   "status": "disponivel",
-  "destaque": true,
+  "destaque": false,
   "ref": "BV-PKHY",
   "id": "vmxeqpkhy",
   "criadoEm": 1796737286003,
-  "atualizadoEm": 1796737374531
+  "atualizadoEm": 1796739269739
  }
 ]
