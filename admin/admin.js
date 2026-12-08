@@ -107,8 +107,17 @@ function painel() {
     });
   }
   if (tab === 'config') {
-    t.innerHTML = `<form id="cf" class="box form" style="max-width:760px"><label>WhatsApp de vendas (DDI+DDD+número)<input id="cw" value="${esc(cfg.whatsapp)}" inputmode="tel" placeholder="5599992262481"></label><label>Telefone para exibir<input id="cx" value="${esc(cfg.telefoneExibicao)}" placeholder="(99) 9226-2481"></label><label>Instagram<input id="ci" value="${esc(cfg.instagram)}" placeholder="@borsoiveiculos"></label><label>Taxa mensal do simulador (%)<input id="ct" type="number" step="0.01" value="${esc(cfg.taxaMensal)}"></label><label>Cidade<input id="cc" value="${esc(cfg.cidade)}"></label><label class="full">Endereço da loja<input id="ce" value="${esc(cfg.endereco)}"></label><div class="full"><button class="btn">Salvar configurações</button></div></form>`;
-    $('#cf').onsubmit = async e => { e.preventDefault(); const n = { ...cfg, whatsapp: $('#cw').value.replace(/\D/g, ''), telefoneExibicao: $('#cx').value.trim(), instagram: $('#ci').value.trim(), taxaMensal: +$('#ct').value || 1.89, cidade: $('#cc').value.trim(), endereco: $('#ce').value.trim() }; try { await commit('Configurações da loja', [{ path: 'data/config.json', b64: enc(JSON.stringify(n, null, 1) + '\n') }]); cfg = n; toast('Configurações salvas') } catch (er) { toast('Erro: ' + er.message) } };
+    const L = structuredClone(cfg.lojas || []);
+    const drawCfg = () => {
+      t.innerHTML = `<form id="cf" class="box form" style="max-width:860px"><label>WhatsApp de vendas (DDI+DDD+número)<input id="cw" value="${esc(cfg.whatsapp)}" inputmode="tel" placeholder="5599992262481"></label><label>Telefone para exibir<input id="cx" value="${esc(cfg.telefoneExibicao)}" placeholder="(99) 9226-2481"></label><label>Instagram<input id="ci" value="${esc(cfg.instagram)}" placeholder="@borsoiveiculos"></label><label>Taxa mensal do simulador (%)<input id="ct" type="number" step="0.01" value="${esc(cfg.taxaMensal)}"></label>
+      <div class="full"><h3 style="margin:10px 0">Lojas</h3>${L.map((l, i) => `<div class="box form" style="margin-bottom:10px" data-l="${i}"><label>Nome<input data-lk="nome" value="${esc(l.nome)}"></label><label class="full">Endereço (rua, número, bairro)<input data-lk="endereco" value="${esc(l.endereco)}"></label><label>Cidade<input data-lk="cidade" value="${esc(l.cidade)}"></label><label>UF<input data-lk="uf" value="${esc(l.uf)}" maxlength="2"></label><label>Horário<input data-lk="horario" value="${esc(l.horario)}" placeholder="Seg a sex 8h às 18h, sáb 8h às 12h"></label><label class="full">Link do Google Maps<input data-lk="mapa" value="${esc(l.mapa)}" placeholder="https://maps.app.goo.gl/..."></label><div class="full"><button type="button" class="btn ghost sm" data-rm="${i}">Remover loja</button></div></div>`).join('')}<button type="button" class="btn ghost" id="addl">+ Adicionar loja</button></div>
+      <div class="full"><button class="btn">Salvar configurações</button></div></form>`;
+      t.querySelectorAll('[data-lk]').forEach(i => i.oninput = () => { L[+i.closest('[data-l]').dataset.l][i.dataset.lk] = i.value.trim() });
+      t.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { L.splice(+b.dataset.rm, 1); drawCfg() });
+      $('#addl').onclick = () => { L.push({ nome: '', endereco: '', cidade: '', uf: 'MA', mapa: '' }); drawCfg() };
+      $('#cf').onsubmit = async e => { e.preventDefault(); const n = { ...cfg, whatsapp: $('#cw').value.replace(/\D/g, ''), telefoneExibicao: $('#cx').value.trim(), instagram: $('#ci').value.trim(), taxaMensal: +$('#ct').value || 1.89, lojas: L.filter(l => l.nome) }; try { await commit('Configurações da loja', [{ path: 'data/config.json', b64: enc(JSON.stringify(n, null, 1) + '\n') }]); cfg = n; toast('Configurações salvas') } catch (er) { toast('Erro: ' + er.message) } };
+    };
+    drawCfg();
   }
 }
 

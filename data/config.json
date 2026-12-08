@@ -2,8 +2,22 @@
  "nome": "Borsoi Veículos",
  "whatsapp": "5599992262481",
  "telefoneExibicao": "(99) 9226-2481",
- "cidade": "",
- "endereco": "",
  "instagram": "",
- "taxaMensal": 1.89
+ "taxaMensal": 1.89,
+ "lojas": [
+  {
+   "nome": "Loja Matriz",
+   "endereco": "",
+   "cidade": "",
+   "uf": "MA",
+   "mapa": "https://maps.app.goo.gl/XgP98bxhh8BJ4tF3A"
+  },
+  {
+   "nome": "Filial Açailândia",
+   "endereco": "",
+   "cidade": "Açailândia",
+   "uf": "MA",
+   "mapa": "https://maps.app.goo.gl/oY6fhK6R6ECatC8v9"
+  }
+ ]
 }
