@@ -6,7 +6,7 @@
   "anoFab": 0,
   "anoMod": 2020,
   "km": 65.642,
-  "preco": 67.2,
+  "preco": 67200,
   "precoAnterior": 0,
   "cambio": "Manual",
   "combustivel": "Flex",
@@ -40,6 +40,6 @@
   "ref": "BV-PKHY",
   "id": "vmxeqpkhy",
   "criadoEm": 1796737286003,
-  "atualizadoEm": 1796737286003
+  "atualizadoEm": 1796737374531
  }
 ]
