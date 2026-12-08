@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel do lojista | Borsoi Veículos</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.adm-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;cursor:pointer;min-height:40px}.tabs button.on{background:var(--dark);color:#fff;border-color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:14px 16px}.kpi small{color:var(--mute);font-size:13px}.kpi b{display:block;font-family:Archivo,sans-serif;font-size:clamp(22px,3vw,28px);white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:15px}th{font-size:13px;color:var(--mute);font-weight:600}
+td.num{text-align:right;white-space:nowrap}.mini{width:64px;height:48px;border-radius:6px;overflow:hidden;display:block;background:#222}.mini img{width:100%;height:100%;object-fit:cover}
+td input.pr{width:130px;text-align:right}td select{width:auto;min-height:36px;padding:4px 8px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.form .full{grid-column:1/-1}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}.chk label{display:flex;gap:8px;align-items:center;font-size:15px}.chk input{width:20px;min-height:20px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.photo{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.photo .im{aspect-ratio:4/3;background:#222;position:relative}.photo img{width:100%;height:100%;object-fit:cover;display:block}.photo .im .pill{position:absolute;left:6px;top:6px}
+.photo .ac{display:flex;justify-content:space-between;padding:4px}.photo .ac button{background:none;border:0;cursor:pointer;min-height:36px;min-width:36px;font-size:16px;color:inherit}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute);cursor:pointer;margin-top:12px}.drop.over{border-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}.toast.on{opacity:1}
+dialog{border:0;border-radius:14px;padding:24px;background:var(--card);color:var(--ink);max-width:440px}dialog::backdrop{background:#0009}
+.status{font-size:14px;color:var(--mute)}
+ol.steps{padding-left:20px}ol.steps li{margin-bottom:6px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="../"><img src="../assets/logo.webp" alt="Borsoi Veículos" width="520" height="196"></a><nav class="nav"><span class="status" id="st" style="color:#bbb"></span><a href="../" target="_blank" rel="noopener">Ver site</a><a href="#" id="sair" class="hide">Sair</a></nav></div></header>
+<main id="app"><div class="band"><div class="wrap empty">Carregando painel…</div></div></main>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"><h3 id="dlgT">Confirmar</h3><p id="dlgM"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="dlgN">Cancelar</button><button class="btn" id="dlgY">Confirmar</button></div></dialog>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+// Gera o site estático em dist/ a partir de data/veiculos.json e data/config.json.
+// Sem dependências: rode com `node build.mjs`. No GitHub Actions, SITE_URL e BASE_PATH vêm do configure-pages.
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const SITE = (process.env.SITE_URL || 'http://localhost:8080').replace(/\/$/, '');
+const BASE = ((process.env.BASE_PATH || '').replace(/\/$/, '')) + '/';
+const REPO = process.env.GITHUB_REPOSITORY || 'Williamis668/borsoi-veiculos';
+const OUT = 'dist';
+const cars = JSON.parse(readFileSync('data/veiculos.json', 'utf8'));
+const cfg = JSON.parse(readFileSync('data/config.json', 'utf8'));
+const TAXA = (Number(cfg.taxaMensal) || 1.89) / 100;
+const VER = Date.now().toString(36);
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = n => 'R$ ' + Math.round(Number(n) || 0).toLocaleString('pt-BR');
+const kmf = n => (Number(n) || 0).toLocaleString('pt-BR') + ' km';
+const pmt = (pv, n, i = TAXA) => pv <= 0 ? 0 : pv * i / (1 - Math.pow(1 + i, -n));
+const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const titulo = v => `${v.marca} ${v.modelo}`;
+const anos = v => `${v.anoFab || v.anoMod}/${v.anoMod}`;
+const vslug = v => slug(`${v.marca} ${v.modelo} ${v.versao} ${v.anoMod} ${v.id}`);
+const url = p => BASE + p;
+const abs = p => SITE + BASE + p;
+const pub = cars.filter(v => v.status === 'disponivel' || v.status === 'reservado');
+const paged = cars.filter(v => v.status !== 'pausado');
+const waNum = String(cfg.whatsapp || '').replace(/\D/g, '');
+const wa = txt => waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(txt)}` : '';
+const waCar = v => wa(`Olá! Tenho interesse no ${titulo(v)} ${v.versao || ''} ${anos(v)} (ref. ${v.ref || v.id}), anunciado por ${brl(v.preco)}. Ainda está disponível?`);
+const novo = v => Date.now() - (v.criadoEm || 0) < 10 * 864e5;
+
+const CORES = { branco: '#eeeeec', preto: '#1d1f22', prata: '#b9bec4', cinza: '#6f757c', vermelho: '#c8102e', azul: '#1f4fa3', verde: '#2f6b3a', marrom: '#7a5a3e', bege: '#c9b48f', amarelo: '#d9a520', laranja: '#d9661f' };
+const corHex = c => { const k = String(c || '').toLowerCase(); for (const n in CORES) if (k.includes(n)) return CORES[n]; return '#9aa0a6'; };
+function carArt(v) {
+  const c = corHex(v.cor), suv = /suv|picape|pick/i.test(v.carroceria || '');
+  const body = suv ? 'M40 132 L48 98 Q58 82 92 79 L140 75 L172 47 Q182 40 198 40 L292 40 Q306 40 316 50 L342 76 Q366 80 369 100 L371 132 Z' : 'M30 134 L34 110 Q40 97 72 93 L130 87 L168 60 Q178 53 194 53 L266 53 Q282 53 293 63 L326 89 Q362 93 368 112 L370 134 Z';
+  const w1 = suv ? 'M150 76 L180 49 L236 49 L236 76 Z' : 'M142 89 L174 61 L226 61 L226 89 Z', w2 = suv ? 'M244 49 L292 49 Q302 49 310 57 L330 76 L244 76 Z' : 'M234 61 L270 61 Q281 61 289 67 L313 89 L234 89 Z';
+  return `<svg viewBox="0 0 400 300" role="img" aria-label="${esc(titulo(v))} (foto em breve)"><rect width="400" height="300" fill="#202020"/><rect y="200" width="400" height="100" fill="#171717"/><path d="M0 214 H400" stroke="#e20015" stroke-width="3"/><g transform="translate(0,60)"><ellipse cx="200" cy="140" rx="175" ry="12" fill="#000" opacity=".5"/><path d="${body}" fill="${c}"/><path d="${w1}" fill="#0e1114" opacity=".88"/><path d="${w2}" fill="#0e1114" opacity=".88"/><rect x="352" y="${suv ? 92 : 104}" width="14" height="6" rx="3" fill="#ffd27a"/><rect x="34" y="${suv ? 100 : 112}" width="10" height="6" rx="3" fill="#e20015"/>${[100, 300].map(x => `<circle cx="${x}" cy="132" r="27" fill="#111"/><circle cx="${x}" cy="132" r="15" fill="#8d939a"/><circle cx="${x}" cy="132" r="5" fill="#333"/>`).join('')}</g></svg>`;
+}
+const foto = (v, i = 0, { thumb = false, eager = false } = {}) => {
+  const f = (v.fotos || [])[i];
+  if (!f) return carArt(v);
+  const alt = `${titulo(v)} ${v.versao || ''} ${anos(v)}, foto ${i + 1}`;
+  return thumb
+    ? `<img src="${url(f)}-t.webp" alt="${esc(alt)}" width="640" height="480" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`
+    : `<img src="${url(f)}.webp" srcset="${url(f)}-t.webp 640w, ${url(f)}.webp 1600w" sizes="(max-width:900px) 100vw, 60vw" alt="${esc(alt)}" width="1600" height="1200" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+};
+
+function card(v, eager) {
+  const st = v.status === 'reservado' ? '<span class="pill warn">Reservado</span>' : v.precoAnterior > v.preco ? '<span class="pill red">Baixou o preço</span>' : novo(v) ? '<span class="pill ok">Novo no estoque</span>' : '';
+  const d = { marca: v.marca, preco: v.preco, ano: v.anoMod, km: v.km, cambio: v.cambio, comb: v.combustivel, carr: v.carroceria, t: v.criadoEm || 0, q: slug([v.marca, v.modelo, v.versao, v.cor, v.carroceria].join(' ')) };
+  return `<a class="card" href="${url('carros/' + vslug(v) + '/')}" ${Object.entries(d).map(([k, x]) => `data-${k}="${esc(x)}"`).join(' ')}><div class="ph">${foto(v, 0, { thumb: true, eager })}${st}</div><div class="bd"><h3>${esc(titulo(v))}</h3><div class="ver">${esc(v.versao)}</div><div class="specs"><span>${esc(anos(v))}</span><span>${esc(kmf(v.km))}</span><span>${esc(v.cambio)}</span></div><div>${v.precoAnterior > v.preco ? `<span class="old">${brl(v.precoAnterior)}</span>` : ''}<div class="price">${brl(v.preco)}</div><div class="parc">ou 48x de ${brl(pmt(v.preco * .7, 48))}*</div></div></div></a>`;
+}
+
+const waIcon = '<svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
+
+function page({ title, desc, path, body, ld = [], og = 'assets/og.jpg', noindex = false, bodyClass = '', mbar = '' }) {
+  const canon = abs(path);
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">${noindex ? '<meta name="robots" content="noindex">' : ''}
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:image" content="${og.startsWith('http') ? og : abs(og)}"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141414"><link rel="icon" href="${url('assets/favicon.png')}"><link rel="apple-touch-icon" href="${url('assets/icon-180.png')}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="${url('assets/site.css')}?v=${VER}">
+${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('')}
+</head><body class="${bodyClass}">
+<header class="top"><div class="wrap"><a class="logo" href="${url('')}" aria-label="Borsoi Veículos, página inicial"><img src="${url('assets/logo.webp')}" alt="Borsoi Veículos" width="520" height="196"></a>
+<nav class="nav"><a href="${url('')}#estoque">Estoque</a><a href="${url('financiamento/')}">Financiamento</a>${waNum ? `<a class="btn sm wa" href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</nav></div></header>
+<main>${body}</main>
+<footer class="band"><div class="wrap"><div><img src="${url('assets/logo.webp')}" alt="Borsoi Veículos" width="520" height="196" loading="lazy"><p>Seminovos com procedência.<br>${[cfg.endereco, cfg.cidade].filter(Boolean).map(esc).join(' · ')}</p></div>
+<div><b style="color:#fff">Atendimento</b><br>${waNum ? `WhatsApp: <a href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener">${esc(cfg.telefoneExibicao || '+' + waNum)}</a><br>` : ''}${cfg.instagram ? `Instagram: <a href="https://instagram.com/${esc(String(cfg.instagram).replace('@', ''))}" target="_blank" rel="noopener">@${esc(String(cfg.instagram).replace('@', ''))}</a><br>` : ''}</div>
+<div><b style="color:#fff">Marcas</b><br>${[...new Set(pub.map(v => v.marca))].sort().map(m => `<a href="${url('carros/' + slug(m) + '/')}">${esc(m)}</a>`).join(' · ')}</div></div>
+<div class="wrap note" style="margin-top:20px;color:#8a8a8a">© ${new Date().getFullYear()} Borsoi Veículos. Preços e condições sujeitos a alteração sem aviso.</div></footer>
+${waNum ? `<a class="waf" href="${wa('Olá! Vim pelo site da Borsoi Veículos.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${waIcon}</a>` : ''}
+${mbar}
+<script>window.BV={taxa:${TAXA},wa:${JSON.stringify(waNum)}}</script><script src="${url('assets/site.js')}?v=${VER}" defer></script>
+</body></html>`;
+}
+
+const sel = (f, lbl, opts) => `<label>${lbl}<select data-f="${f}"><option value="">Todos</option>${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></label>`;
+const uniq = k => [...new Set(pub.map(v => v[k]).filter(Boolean))].sort().map(x => [x, x]);
+const dealerLd = { '@context': 'https://schema.org', '@type': 'AutoDealer', name: 'Borsoi Veículos', url: abs(''), logo: abs('assets/logo.png'), image: abs('assets/og.jpg'), telephone: waNum ? '+' + waNum : undefined, address: cfg.endereco ? { '@type': 'PostalAddress', streetAddress: cfg.endereco, addressLocality: cfg.cidade, addressCountry: 'BR' } : undefined };
+
+function listing(list, { h1, intro, path, title, desc, crumbs = '' }) {
+  const fe = list.filter(v => v.destaque).sort((a, b) => b.preco - a.preco)[0] || list[0];
+  const sorted = [...list].sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+  const body = `<section class="band hero"><div class="wrap"><div><img class="el" src="${url('assets/elemento.webp')}" alt="" width="180" height="139">${crumbs}<h1>${esc(h1)}</h1><p>${esc(intro)}</p>
+<form class="search" id="sf" role="search" action="${url('')}"><input id="sq" name="q" type="search" placeholder="Busque marca, modelo ou versão" aria-label="Buscar"><button class="btn">Buscar</button></form>
+<div class="brands">${[...new Set(pub.map(v => v.marca))].sort().map(m => `<a href="${url('carros/' + slug(m) + '/')}">${esc(m)}</a>`).join('')}</div></div>
+${fe ? `<a class="feat" href="${url('carros/' + vslug(fe) + '/')}"><div class="ph">${foto(fe, 0, { eager: true })}</div><span class="tag">${brl(fe.preco)}</span><div style="margin-top:12px"><h3>${esc(titulo(fe))} ${esc(anos(fe))}</h3><div class="note" style="color:#aaa">${esc(fe.versao)} · ${esc(kmf(fe.km))}</div></div></a>` : ''}</div></section>
+<section class="band" id="estoque"><div class="wrap layout"><aside class="filters" aria-label="Filtros"><details class="fwrap" id="fw" open><summary>Filtrar carros <span>▾</span></summary><div class="fbody" style="display:grid;gap:14px">
+${sel('marca', 'Marca', uniq('marca'))}
+${sel('preco', 'Preço até', [[60000, 'R$ 60 mil'], [80000, 'R$ 80 mil'], [100000, 'R$ 100 mil'], [150000, 'R$ 150 mil'], [200000, 'R$ 200 mil']])}
+${sel('ano', 'Ano a partir de', [2016, 2018, 2019, 2020, 2021, 2022, 2023, 2024].map(a => [a, a]))}
+${sel('km', 'Km até', [[20000, '20 mil km'], [40000, '40 mil km'], [60000, '60 mil km'], [100000, '100 mil km']])}
+${sel('cambio', 'Câmbio', uniq('cambio'))}${sel('comb', 'Combustível', uniq('combustivel'))}${sel('carr', 'Carroceria', uniq('carroceria'))}
+<button class="btn ghost" id="limpar" type="button">Limpar filtros</button></div></details></aside>
+<div><div class="bar"><h2 id="cnt">${list.length} ${list.length === 1 ? 'carro disponível' : 'carros disponíveis'}</h2><select id="ord" aria-label="Ordenar"><option value="t">Recém-chegados</option><option value="preco">Menor preço</option><option value="-preco">Maior preço</option><option value="km">Menor km</option><option value="-ano">Mais novo</option></select></div>
+<div class="grid" id="grid">${sorted.map((v, i) => card(v, i < 3)).join('') || '<div class="empty">Estoque sendo atualizado. Fale com a gente no WhatsApp.</div>'}</div><div class="empty hide" id="vazio">Nenhum carro com esses filtros. Tente ampliar a busca ou <a href="${wa('Olá! Estou procurando um carro e não achei no site.')}" target="_blank" rel="noopener">peça pelo WhatsApp</a>.</div>
+<p class="note">*Parcela estimada com 30% de entrada e taxa de ${(TAXA * 100).toFixed(2).replace('.', ',')}% a.m., sujeita a análise de crédito.</p></div></div></section>`;
+  return page({ title, desc, path, body, ld: [dealerLd, { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: sorted.map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: abs('carros/' + vslug(v) + '/'), name: `${titulo(v)} ${anos(v)}` })) }] });
+}
+
+function vdp(v) {
+  const n = Math.max(1, (v.fotos || []).length), vend = v.status === 'vendido', link = waCar(v), p = 'carros/' + vslug(v) + '/';
+  const sim = pub.filter(c => c.id !== v.id).sort((a, b) => Math.abs(a.preco - v.preco) - Math.abs(b.preco - v.preco)).slice(0, 3);
+  const fic = [['Ano', anos(v)], ['Km', kmf(v.km)], ['Câmbio', v.cambio], ['Combustível', v.combustivel], ['Motor', v.motor], ['Cor', v.cor], ['Portas', v.portas], ['Carroceria', v.carroceria], ['Final da placa', v.finalPlaca], ['Referência', v.ref || v.id]].filter(x => x[1]);
+  const title = `${titulo(v)} ${v.versao || ''} ${anos(v)}, ${kmf(v.km)} | Borsoi Veículos`.replace(/\s+/g, ' ');
+  const desc = `${titulo(v)} ${v.versao || ''} ${anos(v)} com ${kmf(v.km)}, câmbio ${v.cambio}, ${v.combustivel}, cor ${v.cor}. ${vend ? 'Vendido.' : 'Por ' + brl(v.preco) + '. Simule a parcela e fale no WhatsApp.'}`.replace(/\s+/g, ' ');
+  const ld = { '@context': 'https://schema.org', '@type': 'Car', name: `${titulo(v)} ${v.versao || ''}`.trim(), url: abs(p), image: (v.fotos || []).slice(0, 5).map(f => abs(f + '.webp')), brand: { '@type': 'Brand', name: v.marca }, model: v.modelo, vehicleConfiguration: v.versao, vehicleModelDate: String(v.anoMod), productionDate: String(v.anoFab), mileageFromOdometer: { '@type': 'QuantitativeValue', value: v.km, unitCode: 'KMT' }, vehicleTransmission: v.cambio, fuelType: v.combustivel, color: v.cor, bodyType: v.carroceria, numberOfDoors: v.portas, vehicleEngine: v.motor ? { '@type': 'EngineSpecification', name: v.motor } : undefined, itemCondition: 'https://schema.org/UsedCondition', sku: v.ref, offers: { '@type': 'Offer', price: v.preco, priceCurrency: 'BRL', url: abs(p), availability: vend ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', seller: { '@type': 'AutoDealer', name: 'Borsoi Veículos' } } };
+  const crumbLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Estoque', item: abs('') }, { '@type': 'ListItem', position: 2, name: v.marca, item: abs('carros/' + slug(v.marca) + '/') }, { '@type': 'ListItem', position: 3, name: `${titulo(v)} ${anos(v)}`, item: abs(p) }] };
+  const body = `<section class="band"><div class="wrap"><nav class="crumbs" aria-label="Navegação"><a href="${url('')}">Estoque</a> › <a href="${url('carros/' + slug(v.marca) + '/')}">${esc(v.marca)}</a> › ${esc(v.modelo)}</nav><div class="vdp"><div>
+<div class="gal" id="gal" tabindex="0" aria-label="Galeria de fotos">${Array.from({ length: n }, (_, i) => `<div>${foto(v, i, { eager: i === 0 })}</div>`).join('')}</div>
+<div class="galnav"><button class="btn ghost sm" id="gp" aria-label="Foto anterior">‹</button><div class="thumbs">${n > 1 ? Array.from({ length: n }, (_, i) => `<button data-i="${i}" aria-label="Foto ${i + 1}">${foto(v, i, { thumb: true })}</button>`).join('') : '<span class="note">Fotos em breve</span>'}</div><button class="btn ghost sm" id="gn" aria-label="Próxima foto">›</button></div>
+<div class="box" style="margin-top:20px"><h2 style="font-size:22px;margin-bottom:14px">Ficha técnica</h2><div class="ficha">${fic.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join('')}</div>
+${(v.opcionais || []).length ? `<h3 style="margin:20px 0 8px">Opcionais</h3><ul class="opc">${v.opcionais.map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}
+${v.descricao ? `<h3 style="margin:20px 0 8px">Sobre este carro</h3><p style="white-space:pre-line;margin:0">${esc(v.descricao)}</p>` : ''}</div></div>
+<div class="aside"><div class="box"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${vend ? '<span class="pill gray">Vendido</span>' : v.status === 'reservado' ? '<span class="pill warn">Reservado</span>' : ''}${!vend && v.precoAnterior > v.preco ? '<span class="pill red">Baixou o preço</span>' : ''}</div>
+<h1 style="font-size:clamp(28px,3.4vw,38px)">${esc(titulo(v))}</h1><div class="note" style="font-size:15px;margin:6px 0 14px">${esc(v.versao)} · ${esc(anos(v))} · ${esc(kmf(v.km))}</div>
+${!vend && v.precoAnterior > v.preco ? `<span class="old">${brl(v.precoAnterior)}</span>` : ''}<div class="price" style="font-size:36px">${brl(v.preco)}</div>
+${vend ? '<p>Este carro já foi vendido. Veja opções parecidas abaixo.</p>' : `<div style="display:grid;gap:8px;margin-top:16px">${link ? `<a class="btn wa" href="${link}" target="_blank" rel="noopener" data-ev="whatsapp">Chamar no WhatsApp</a>` : ''}<a class="btn ghost" href="#simular">Simular financiamento</a></div>`}</div>
+${vend ? '' : `<div class="box sim" id="simular" data-preco="${v.preco}" data-carro="${esc(`${titulo(v)} ${v.versao || ''} ${anos(v)} (ref. ${v.ref || v.id})`)}"><h3>Simule sua parcela</h3>
+<label class="note">Entrada: <b id="ev"></b><input type="range" id="ent" min="0" max="${v.preco}" step="1000" value="${Math.round(v.preco * .3 / 1000) * 1000}"></label>
+<label class="note">Prazo<select id="prz">${[24, 36, 48, 60].map(x => `<option ${x === 48 ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+<div><span class="note">Parcela estimada</span><div class="res" id="pv"></div></div>
+<form id="lf" class="sim"><div class="row2"><input id="ln" required placeholder="Seu nome" autocomplete="name" aria-label="Nome"><input id="lc" placeholder="Sua cidade" autocomplete="address-level2" aria-label="Cidade"></div><button class="btn dark">Enviar simulação no WhatsApp</button></form>
+<p class="note" style="margin:0">Valores estimados com taxa de ${(TAXA * 100).toFixed(2).replace('.', ',')}% a.m., sujeitos a aprovação de crédito.</p></div>`}</div></div>
+${sim.length ? `<h2 style="margin:36px 0 16px">Carros parecidos</h2><div class="grid">${sim.map(c => card(c)).join('')}</div>` : ''}</div></section>`;
+  const mbar = !vend && link ? `<div class="mbar"><div style="flex:1"><div class="price" style="font-size:20px">${brl(v.preco)}</div><div class="note">${esc(titulo(v))} ${esc(anos(v))}</div></div><a class="btn wa" href="${link}" target="_blank" rel="noopener" data-ev="whatsapp">WhatsApp</a></div>` : '';
+  return page({ title, desc, path: p, body, ld: [ld, crumbLd], og: (v.fotos || [])[0] ? v.fotos[0] + '.webp' : 'assets/og.jpg', bodyClass: mbar ? 'has-mbar' : '', mbar });
+}
+
+function financiamento() {
+  const body = `<section class="band"><div class="wrap" style="max-width:640px"><h1>Financie seu seminovo</h1><p>Escolha um carro no estoque e simule a parcela na página dele, ou mande seus dados e um consultor monta a proposta com você pelo WhatsApp.</p>
+<form id="ff" class="box sim"><input id="fn" required placeholder="Seu nome" aria-label="Nome"><input id="fc" placeholder="Carro que procura (opcional)" aria-label="Carro que procura"><input id="fe" placeholder="Valor de entrada (opcional)" inputmode="numeric" aria-label="Entrada"><button class="btn wa">Enviar no WhatsApp</button></form></div></section>`;
+  return page({ title: 'Financiamento de seminovos | Borsoi Veículos', desc: 'Simule o financiamento do seu seminovo na Borsoi Veículos e receba a proposta pelo WhatsApp.', path: 'financiamento/', body, ld: [dealerLd] });
+}
+
+// ---------- escrita ----------
+rmSync(OUT, { recursive: true, force: true });
+const w = (p, html) => { mkdirSync(join(OUT, p), { recursive: true }); writeFileSync(join(OUT, p, 'index.html'), html); };
+w('', listing(pub, { h1: 'Seminovos Borsoi Veículos', intro: `${pub.length} carros em estoque com ficha completa e simulação de parcela. Fale com um consultor no WhatsApp em um toque.`, path: '', title: 'Borsoi Veículos | Carros seminovos com procedência', desc: `Estoque de carros seminovos da Borsoi Veículos: ${pub.length} veículos com fotos, ficha técnica e simulação de financiamento. Atendimento pelo WhatsApp.` }));
+const marcas = [...new Set(pub.map(v => v.marca))];
+for (const m of marcas) { const l = pub.filter(v => v.marca === m); w('carros/' + slug(m), listing(l, { h1: `${m} seminovos`, intro: `${l.length} ${m} em estoque na Borsoi Veículos, com ficha completa, fotos e simulação de parcela.`, path: 'carros/' + slug(m) + '/', title: `${m} seminovos à venda | Borsoi Veículos`, desc: `${l.length} carros ${m} seminovos à venda na Borsoi Veículos. Veja fotos, preços e simule o financiamento.`, crumbs: `<div class="note" style="color:#aaa;margin-bottom:8px"><a href="${url('')}" style="color:#fff">Estoque</a> › ${esc(m)}</div>` })); }
+for (const v of paged) w('carros/' + vslug(v), vdp(v));
+w('financiamento', financiamento());
+writeFileSync(join(OUT, '404.html'), page({ title: 'Página não encontrada | Borsoi Veículos', desc: 'Página não encontrada.', path: '404.html', noindex: true, body: `<section class="band"><div class="wrap empty"><h2>Este carro não está mais no site</h2><p>Ele pode ter sido vendido. <a href="${url('')}">Veja o estoque atualizado</a>.</p></div></section>` }));
+cpSync('assets', join(OUT, 'assets'), { recursive: true });
+if (existsSync('fotos')) cpSync('fotos', join(OUT, 'fotos'), { recursive: true });
+cpSync('admin', join(OUT, 'admin'), { recursive: true });
+writeFileSync(join(OUT, 'admin', 'config.js'), `window.BV_ADMIN=${JSON.stringify({ repo: REPO, branch: 'main', base: BASE })};`);
+const urls = ['', 'financiamento/', ...marcas.map(m => 'carros/' + slug(m) + '/'), ...pub.map(v => 'carros/' + vslug(v) + '/')];
+writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${abs(u)}</loc></url>`).join('')}</urlset>`);
+writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nDisallow: ${BASE}admin/\nSitemap: ${abs('sitemap.xml')}\n`);
+writeFileSync(join(OUT, 'feed-meta.csv'), ['vehicle_id,title,description,make,model,year,mileage.value,mileage.unit,price,url,image[0].url,state_of_vehicle,body_style,transmission,fuel_type,exterior_color,availability', ...pub.map(v => [v.ref || v.id, `${titulo(v)} ${v.versao || ''}`, `${titulo(v)} ${v.versao || ''} ${anos(v)}`, v.marca, v.modelo, v.anoMod, v.km, 'KM', `${v.preco} BRL`, abs('carros/' + vslug(v) + '/'), (v.fotos || [])[0] ? abs(v.fotos[0] + '.webp') : abs('assets/og.jpg'), 'USED', v.carroceria, v.cambio, v.combustivel, v.cor, v.status === 'reservado' ? 'PENDING' : 'AVAILABLE'].map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(','))].join('\n'));
+console.log(`OK: ${paged.length} páginas de veículo, ${marcas.length} páginas de marca, base ${BASE}`);
