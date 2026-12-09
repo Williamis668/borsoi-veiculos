@@ -204,3 +204,6 @@ footer.site-foot .wrap{display:block}
 @media(min-width:901px){.slide.lado.largo>.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.slide.lado.largo .b-ph{aspect-ratio:12/5}}
 .slide.bg-topo::after{background:linear-gradient(90deg,rgba(20,20,20,.95) 0%,rgba(20,20,20,.85) 38%,rgba(20,20,20,.15) 65%,rgba(20,20,20,.05) 100%)}
 @media(max-width:900px){.slide.bg-topo{align-items:flex-end;padding-top:360px}.slide.bg-topo .capa-bg{object-position:50% 20%!important}.slide.bg-topo::after{background:linear-gradient(180deg,rgba(20,20,20,.05) 0%,rgba(20,20,20,.2) 30%,rgba(20,20,20,.9) 55%,rgba(20,20,20,.97) 100%)}}
+.hero.capa h1.h3l{max-width:none}.h3l span{display:block}.h3l em{font-style:inherit;color:var(--red)}
+@media(min-width:901px){.h3l span{white-space:nowrap}.slide[data-n="1"]>.wrap>div:first-child{max-width:none}}
+.hero.carr{align-items:stretch}.hero.carr>.slide{align-self:stretch}
