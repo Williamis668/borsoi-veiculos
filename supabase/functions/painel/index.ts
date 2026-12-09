@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     'Vary': 'Origin',
   };
   const json = (obj: unknown, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method === 'OPTIONS') return new Response('ok', { status: 200, headers: cors });
   const o = req.headers.get('Origin');
   if (o && o !== origin) return json({ message: 'Origem não permitida' }, 403);
 
