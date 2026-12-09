@@ -283,7 +283,7 @@ cpSync('assets', join(OUT, 'assets'), { recursive: true });
 if (existsSync('fotos')) cpSync('fotos', join(OUT, 'fotos'), { recursive: true });
 cpSync('admin', join(OUT, 'admin'), { recursive: true });
 writeFileSync(join(OUT, 'admin', 'index.html'), readFileSync('admin/index.html', 'utf8').replace(/(src|href)="(config\.js|admin\.js|\.\.\/assets\/[\w.-]+\.css)"/g, `$1="$2?v=${VER}"`));
-writeFileSync(join(OUT, 'admin', 'config.js'), `window.BV_ADMIN=${JSON.stringify({ repo: REPO, branch: 'main', base: BASE })};`);
+writeFileSync(join(OUT, 'admin', 'config.js'), `window.BV_ADMIN=${JSON.stringify({ repo: REPO, branch: 'main', base: BASE, auth: cfg.painelLogin && cfg.painelLogin.url ? { url: cfg.painelLogin.url, key: cfg.painelLogin.key } : null })};`);
 const urls = ['', 'financiamento/', 'privacidade/', ...marcas.map(m => 'carros/' + slug(m) + '/'), ...pub.map(v => 'carros/' + vslug(v) + '/')];
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${abs(u)}</loc></url>`).join('')}</urlset>`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nDisallow: ${BASE}admin/\nSitemap: ${abs('sitemap.xml')}\n`);

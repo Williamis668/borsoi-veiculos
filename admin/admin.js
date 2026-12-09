@@ -2,7 +2,12 @@
 // Cada "Salvar" vira um commit; o GitHub Actions reconstrói e publica o site em ~1 minuto.
 {
 const C = window.BV_ADMIN || { repo: 'Williamis668/borsoi-veiculos', branch: 'main', base: '/borsoi-veiculos/' };
-const API = 'https://api.github.com/repos/' + C.repo;
+// Com C.auth (Supabase), o login é por e-mail e senha e a chave do GitHub fica no servidor.
+const AUTH = C.auth && C.auth.url && C.auth.key ? { url: C.auth.url.replace(/\/$/, ''), key: C.auth.key } : null;
+const API = AUTH ? AUTH.url + '/functions/v1/painel/gh' : 'https://api.github.com/repos/' + C.repo;
+const sb = (p, body, tk) => fetch(AUTH.url + '/auth/v1' + p, { method: body ? (p === '/user' ? 'PUT' : 'POST') : 'GET', headers: { apikey: AUTH.key, 'Content-Type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: body ? JSON.stringify(body) : undefined }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.msg || d.error_description || d.message || 'Erro'); e.status = r.status; throw e } return d });
+const salvaSessao = d => { token = d.access_token; try { localStorage.setItem(KEY, token); localStorage.setItem('bv_refresh', d.refresh_token || '') } catch (e) {} };
+async function renovar() { const rt = (() => { try { return localStorage.getItem('bv_refresh') } catch (e) { return '' } })(); if (!AUTH || !rt) return false; try { salvaSessao(await sb('/token?grant_type=refresh_token', { refresh_token: rt })); return true } catch (e) { return false } }
 const RAW = `https://raw.githubusercontent.com/${C.repo}/${C.branch}/`;
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,11 +25,14 @@ const OPC = ['Ar-condicionado', 'Ar digital', 'Direção elétrica', 'Vidros el�
 const STATUS = { disponivel: 'Disponível', reservado: 'Reservado', vendido: 'Vendido', pausado: 'Pausado (fora do site)' };
 
 let token = '', cars = [], cfg = {}, tab = 'estoque', draft = null, editId = null, pend = [], removed = [];
-try { token = localStorage.getItem('bv_token') || '' } catch (e) {}
+const KEY = AUTH ? 'bv_sessao' : 'bv_token';
+try { token = localStorage.getItem(KEY) || '' } catch (e) {}
+if (AUTH) try { localStorage.removeItem('bv_token') } catch (e) {}
 
 // ---------- GitHub API ----------
-async function gh(path, opt = {}) {
-  const r = await fetch(path.startsWith('http') ? path : API + path, { ...opt, headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}), ...(opt.headers || {}) }, cache: 'no-store' });
+async function gh(path, opt = {}, retry = true) {
+  const r = await fetch(path.startsWith('http') ? path : API + path, { ...opt, headers: { Authorization: 'Bearer ' + token, ...(AUTH ? { apikey: AUTH.key } : { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }), ...(opt.body ? { 'Content-Type': 'application/json' } : {}), ...(opt.headers || {}) }, cache: 'no-store' });
+  if (r.status === 401 && AUTH && retry && await renovar()) return gh(path, opt, false);
   if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).message || r.statusText); e.status = r.status; throw e }
   return r.status === 204 ? null : r.json();
 }
@@ -59,7 +67,26 @@ async function mutate(message, fn, extra = []) {
 const fotoUrl = (f, t = true) => RAW + f + (t ? '-t.webp' : '.webp');
 
 // ---------- telas ----------
+function loginSenha(msg, ok) {
+  $('#sair').classList.add('hide');
+  app.innerHTML = `<section class="band"><div class="wrap" style="max-width:480px"><h1 style="font-size:36px">Painel do lojista</h1><p>Entre com seu e-mail e senha.</p>
+  ${msg ? `<p class="pill ${ok ? '' : 'red'}" style="white-space:normal">${esc(msg)}</p>` : ''}
+  <form id="lg" class="box sim"><label class="note">E-mail<input id="em" type="email" autocomplete="username" required></label><label class="note">Senha<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn">Entrar</button></form>
+  <p style="margin-top:12px"><a href="#" id="esq">Esqueci minha senha</a></p></div></section>`;
+  $('#lg').onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Entrando…';
+    try { salvaSessao(await sb('/token?grant_type=password', { email: $('#em').value.trim(), password: $('#pw').value })); start() }
+    catch (er) { loginSenha(er.status === 400 ? 'E-mail ou senha incorretos.' : er.status === 429 ? 'Muitas tentativas. Aguarde alguns minutos.' : 'Não foi possível entrar: ' + er.message) } };
+  $('#esq').onclick = async e => { e.preventDefault(); const em = $('#em').value.trim(); if (!em) { $('#em').focus(); return toast('Digite seu e-mail primeiro') }
+    try { await sb('/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: em }); loginSenha('Se este e-mail tiver acesso, chegou um link para criar nova senha.', true) } catch (er) { loginSenha('Não foi possível enviar: ' + er.message) } };
+}
+function novaSenha(tk) {
+  app.innerHTML = `<section class="band"><div class="wrap" style="max-width:480px"><h1 style="font-size:32px">Criar nova senha</h1>
+  <form id="ns" class="box sim"><label class="note">Nova senha (mínimo 10 caracteres)<input id="p1" type="password" minlength="10" autocomplete="new-password" required></label><label class="note">Repita a senha<input id="p2" type="password" minlength="10" autocomplete="new-password" required></label><button class="btn">Salvar senha</button></form></div></section>`;
+  $('#ns').onsubmit = async e => { e.preventDefault(); if ($('#p1').value !== $('#p2').value) return toast('As senhas não são iguais');
+    try { await sb('/user', { password: $('#p1').value }, tk); loginSenha('Senha alterada. Entre com a nova senha.', true) } catch (er) { toast('Erro: ' + er.message) } };
+}
 function login(msg) {
+  if (AUTH) return loginSenha(msg && /inválida/.test(msg) ? 'Sua sessão expirou ou este e-mail não tem acesso. Entre de novo.' : msg);
   $('#sair').classList.add('hide');
   app.innerHTML = `<section class="band"><div class="wrap" style="max-width:620px"><h1 style="font-size:36px">Painel do lojista</h1><p>Entre com uma chave de acesso do GitHub. Ela fica salva só neste navegador.</p>
   ${msg ? `<p class="pill red" style="white-space:normal">${esc(msg)}</p>` : ''}
@@ -77,10 +104,10 @@ async function start() {
   if (!token) return login();
   app.innerHTML = '<div class="band"><div class="wrap empty">Carregando estoque…</div></div>';
   try { [cars, cfg] = await Promise.all([readJson('data/veiculos.json'), readJson('data/config.json')]) }
-  catch (e) { if (e.status === 401 || e.status === 403 || e.status === 404) { token = ''; try { localStorage.removeItem('bv_token') } catch (er) {} return login('Chave inválida ou sem permissão de escrita neste repositório.') } return login('Erro ao carregar: ' + e.message) }
+  catch (e) { if (e.status === 401 || e.status === 403 || e.status === 404) { token = ''; try { localStorage.removeItem(KEY) } catch (er) {} return login('Chave inválida ou sem permissão de escrita neste repositório.') } return login('Erro ao carregar: ' + e.message) }
   $('#sair').classList.remove('hide'); route();
 }
-$('#sair').onclick = e => { e.preventDefault(); token = ''; try { localStorage.removeItem('bv_token') } catch (er) {} login() };
+$('#sair').onclick = e => { e.preventDefault(); token = ''; try { localStorage.removeItem(KEY); localStorage.removeItem('bv_refresh') } catch (er) {} login() };
 function route() { const h = location.hash.slice(1); if (!token) return login(); if (h.startsWith('editar-') || h === 'novo') return openEditor(h === 'novo' ? null : h.slice(7)); editId = null; painel() }
 addEventListener('hashchange', route);
 
@@ -203,5 +230,8 @@ async function salvar() {
     toast('Veículo publicado. O site atualiza em cerca de 1 minuto.'); location.hash = '';
   } catch (e) { toast('Erro ao salvar: ' + e.message); btn.disabled = false; btn.textContent = 'Salvar e publicar' }
 }
-start();
+const rec = AUTH && new URLSearchParams(location.hash.slice(1));
+if (rec && rec.get('type') === 'recovery' && rec.get('access_token')) { history.replaceState(null, '', location.pathname); novaSenha(rec.get('access_token')) }
+else if (rec && rec.get('error_description')) { history.replaceState(null, '', location.pathname); login('O link expirou ou já foi usado. Peça um novo em "Esqueci minha senha".') }
+else start();
 }
