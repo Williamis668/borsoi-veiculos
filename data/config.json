@@ -20,7 +20,9 @@
       "cidade": "Açailândia",
       "uf": "MA",
       "mapa": "https://maps.app.goo.gl/oY6fhK6R6ECatC8v9",
-      "cep": "65930-000"
+      "cep": "65930-000",
+      "foto": "assets/fachada-acailandia",
+      "fotoPos": "center 4%"
     }
   ],
   "instagramPerfil": {
