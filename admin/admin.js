@@ -3,7 +3,7 @@
 {
 const C = window.BV_ADMIN || { repo: 'Williamis668/borsoi-veiculos', branch: 'main', base: '/borsoi-veiculos/' };
 // Com C.auth (Supabase), o login é por e-mail e senha e a chave do GitHub fica no servidor.
-const AUTH = C.auth && C.auth.url && C.auth.key ? { url: C.auth.url.replace(/\/$/, ''), key: C.auth.key } : null;
+const AUTH = C.auth && C.auth.url && C.auth.key && !/[?&]token\b/.test(location.search) ? { url: C.auth.url.replace(/\/$/, ''), key: C.auth.key } : null;
 const API = AUTH ? AUTH.url + '/functions/v1/painel/gh' : 'https://api.github.com/repos/' + C.repo;
 const sb = (p, body, tk) => fetch(AUTH.url + '/auth/v1' + p, { method: body ? (p === '/user' ? 'PUT' : 'POST') : 'GET', headers: { apikey: AUTH.key, 'Content-Type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: body ? JSON.stringify(body) : undefined }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.msg || d.error_description || d.message || 'Erro'); e.status = r.status; throw e } return d });
 const salvaSessao = d => { token = d.access_token; try { localStorage.setItem(KEY, token); localStorage.setItem('bv_refresh', d.refresh_token || '') } catch (e) {} };

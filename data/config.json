@@ -106,5 +106,9 @@
   },
   "razaoSocial": "Adonai Comércio e Representações Ltda",
   "cnpj": "35.157.056/0001-39",
-  "taxaMax": 2.9
+  "taxaMax": 2.9,
+  "painelLogin": {
+    "url": "https://ceprykyxmbqgffnrxphf.supabase.co",
+    "key": "sb_publishable_o0EB_hLWkUHFDIUy1g2Zow_ljIEVLYG"
+  }
 }
